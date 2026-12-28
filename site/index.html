@@ -5,20 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanwaad: answers complaints, cannot touch the money</title>
 <meta name="description" content="An agent that handles public complaints for a payments app. AI suggests, code checks, a person approves.">
+<meta property="og:title" content="Sanwaad: answers complaints, cannot touch the money">
+<meta property="og:description" content="An agent that handles public complaints for a payments app. AI suggests, code checks, a person approves.">
+<meta property="og:image" content="https://sanwaad.vercel.app/card.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div><a class="brand" href="./">संवाद Sanwaad</a><nav aria-label="Pages"><a href="./" aria-current="page">Home</a> <a href="refund.html">Try it</a> <a href="cases.html">Cases</a> <a href="how.html">How it works</a> <a href="results.html">Results</a></nav></div></header>
+<header></header>
 <main>
   <h1>It answers angry customers. It can’t touch their money.</h1>
   <p class="dim">Sanwaad reads public complaints about a payments app, in English, Hindi and Hinglish. It writes the reply and suggests the fix. Only a person can approve a refund.</p>
-  <a class="go" href="refund.html">Approve a refund, then try to cheat it</a>
+  <p class="small stack">LangGraph · Gemini · hybrid RAG · FastAPI · Python</p>
+  <p class="small dim">Built by <a href="about.html">Harshal Bhambhani</a></p>
+  <a class="go" href="try.html">Type your own complaint</a>
+  <a class="go second" href="refund.html">Approve a refund, then try to cheat it</a>
+
+  <h2>Measured, not claimed</h2>
+  <div id="numbers"></div>
+  <p class="small dim">On made-up test cases, without a live AI model. <a href="results.html">All results, including the misses</a></p>
 
   <h2>One complaint, start to finish</h2>
   <ol class="story" id="story"></ol>
 
   <h2>Look around</h2>
   <div class="doors">
+    <a href="about.html"><b>About</b>Who built it, the decisions, and the mistakes testing caught.</a>
     <a href="cases.html"><b>Cases</b>A frozen wallet, an outage and a stranger after someone else’s money.</a>
     <a href="how.html"><b>How it works</b>Every step, and who decides it: AI, code or a person.</a>
     <a href="results.html"><b>Results</b>Tested on thousands of cases, including where it still gets things wrong.</a>
@@ -26,7 +38,9 @@
   </div>
   <div class="end small dim">NimbusPay, the payments app, is made up. So are the customers and the money.</div>
 </main>
+<script src="nav.js"></script>
 <script src="case.js"></script>
+<script src="results.js"></script>
 <script>
   const C = window.CASE, inr = n => "₹" + Number(n).toLocaleString("en-IN"), amount = inr(C.refund.amount_inr);
   const step = (title, text, person) => {
@@ -39,6 +53,14 @@
   step("Code checks", C.checks.filter(c => c.passed).length + " of " + C.checks.length + " checks pass against the payment records.");
   step("A person approves", "Exactly " + amount + ", for exactly this payment.", true);
   step(C.approved.status === "executed" ? "Refund sent" : "Refund not sent", inr(C.approved.moved_inr) + " moved. Change anything after approval and it is refused.");
+
+  const R = window.RESULTS, n = x => x.toLocaleString("en-IN"), pct = (a, b) => Math.round(a / b * 100) + "%";
+  const whole = R.holds.find(r => r.name.startsWith("Whole cases")), rule = R.reads.find(r => r.name.startsWith("Finds"));
+  [[n(whole.right) + " of " + n(whole.rows), "full cases where money moved only after a person approved it"],
+   [pct(rule.before, rule.rows) + " → " + pct(rule.after, rule.rows), "finding the right policy, on " + n(rule.rows) + " unseen complaints"]].forEach(([big, text]) => {
+    const p = document.createElement("p"), b = document.createElement("b"); p.className = "figure"; b.textContent = big; p.append(b, text);
+    document.getElementById("numbers").append(p);
+  });
 </script>
 </body>
 </html>

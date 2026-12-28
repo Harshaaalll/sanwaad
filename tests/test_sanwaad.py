@@ -207,7 +207,9 @@ def test_tracker_detects_clauses_used_in_hinglish_speech():
     ("₹4,500 transfer kiya tha", 4500.0),
     ("Rs. 18,000 stuck", 18000.0),
     ("INR 640 taken twice", 640.0),
-    ("charged 15 rupees", None),          # no currency marker before the number
+    ("charged 15 rupees", 15.0),
+    ("640 रुपये दो बार कटे", 640.0),
+    ("I placed 2 orders 640 times", None),   # "rs" inside a word is not a currency
     ("₹1,200 and also ₹9,999 later", 9999.0),
 ])
 def test_largest_rupee_amount(text, expected):

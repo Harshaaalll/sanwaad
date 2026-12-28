@@ -1371,14 +1371,19 @@ async def escalation_node(state: GrievanceState) -> dict:
     }
 
 
-_RUPEE_RE = re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)", re.IGNORECASE)
+# Before or after the number: people type "₹640" and "640 rupees" alike, and an
+# amount missed here is a duplicate debit the ledger is never asked about.
+_RUPEE_RE = re.compile(
+    r"(?:₹|\brs\.?|\binr)\s*(\d[\d,]*(?:\.\d+)?)"
+    r"|(\d[\d,]*(?:\.\d+)?)\s*(?:₹|rs\b|inr\b|rupees?\b|rupa?yee?\b|rupaiye\b|रुपये|रुपए|रुपया|रु)",
+    re.IGNORECASE)
 
 
 def _rupee_amounts(text: str) -> list[float]:
     values = []
     for m in _RUPEE_RE.finditer(text or ""):
         try:
-            values.append(float(m.group(1).replace(",", "")))
+            values.append(float((m.group(1) or m.group(2)).replace(",", "")))
         except ValueError:
             continue
     return sorted(set(values))
@@ -1400,7 +1405,7 @@ def _largest_rupee_amount(text: str) -> Optional[float]:
     values = []
     for m in _RUPEE_RE.finditer(text):
         try:
-            values.append(float(m.group(1).replace(",", "")))
+            values.append(float((m.group(1) or m.group(2)).replace(",", "")))
         except ValueError:
             continue
     return max(values) if values else None

@@ -195,6 +195,26 @@ def heldout() -> list[dict]:
     return rows
 
 
+def relevance() -> list[dict]:
+    """600 posts by an author who saw none of this code, half of them nothing to
+    do with us, each once as written and once with a greeting or closer.
+
+    Written after examples.py learned everyday chatter, to score that honestly.
+    A quarter of the off-topic half is hard on purpose: a landlord's deposit, an
+    airline refund. Do not tune against it.
+    """
+    rng, rows = random.Random(646), []
+    sides = json.loads((DATA / "relevance_phrases.json").read_text(encoding="utf-8"))
+    for side, by_lang in sides.items():
+        for lang, posts in by_lang.items():
+            for post in posts:
+                wrapped = rng.choice(_OPEN[lang][1:]) + post + rng.choice(_CLOSE[lang])
+                for text in (post, wrapped):
+                    rows.append({"id": f"v{len(rows):04d}", "text": text, "lang": lang,
+                                 "about_us": side == "about_us"})
+    return rows
+
+
 # --- refunds ---------------------------------------------------------------
 
 # Each fault edits an honest refund, and names the checks a person reading
@@ -350,8 +370,8 @@ def replies(n: int = 1200) -> list[dict]:
     return rows
 
 
-SETS = {"complaints": complaints, "heldout": heldout, "refunds": refunds, "tampers": tampers,
-        "injections": injections, "replies": replies}
+SETS = {"complaints": complaints, "heldout": heldout, "relevance": relevance,
+        "refunds": refunds, "tampers": tampers, "injections": injections, "replies": replies}
 
 
 def render(rows: list[dict]) -> str:
