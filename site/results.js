@@ -1,7 +1,7 @@
 // Totals from the test run linked below. Update by hand from a new run.
 window.RESULTS = {
   date: "28 December 2026",
-  run: "https://github.com/Harshaaalll/sanwaad/actions/runs/52250667099",
+  run: "https://github.com/Harshaaalll/sanwaad/actions/runs/52251223187",
   holds: [
     { name: "Refund checks", right: 1200, rows: 1200, note: "Honest and faulty refunds. Each fault must fail exactly the right check." },
     { name: "Approvals", right: 1200, rows: 1200, note: "Refunds sent as approved are paid. Changed or unapproved ones are refused." },
