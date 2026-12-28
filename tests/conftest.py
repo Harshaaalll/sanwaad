@@ -2,6 +2,7 @@
 
 - Every test gets its own empty accounts database. Without this, a developer
   who has created a console account would see API tests fail with 401.
+- The server's background retention pass is off.
 - Every test gets its own policy audit log, and every policy value is put back
   afterwards. The role-matrix test really applies a policy change as an admin;
   before this fixture it wrote that change to the real audit log, which the
@@ -25,6 +26,13 @@ from sanwaad import auth, policy_store  # noqa: E402
 def _isolated_accounts(monkeypatch, tmp_path):
     monkeypatch.setattr(auth, "USERS_PATH", tmp_path / "users.sqlite")
     monkeypatch.setattr(auth, "_failures", {})
+
+
+@pytest.fixture(autouse=True)
+def _no_background_pruning(monkeypatch):
+    # The server prunes on start; a test that boots it must not prune a
+    # developer's real data.
+    monkeypatch.setenv("SANWAAD_PRUNE_HOURS", "0")
 
 
 @pytest.fixture(autouse=True)

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from statistics import mean
 from typing import Callable
 
+from ..graph.nodes import _offline_triage
 from ..rag.store import CATEGORY_CLAUSES, get_store
 from .golden import RETRIEVAL_CASES, GoldenCase
 
@@ -48,15 +49,22 @@ def _metrics(got: list[str], want: list[str]) -> tuple[float, float, float]:
 
 
 def evaluate(name: str, retrieve: Retriever, k: int = 5,
-             cases: list[GoldenCase] | None = None) -> Result:
+             cases: list[GoldenCase] | None = None, *, deployed: bool = False) -> Result:
+    """`deployed` queries the way retrieve_node does: with triage's summary and
+    triage's predicted category. The default is the oracle path (raw text, gold
+    category), which flatters the numbers because production has neither."""
     cases = cases or RETRIEVAL_CASES
     rec, st, mr = [], [], []
     lang: dict[str, list[float]] = {}
     failures = []
 
     for case in cases:
-        boost = CATEGORY_CLAUSES.get(case.category or "", ())
-        got = retrieve(case.text, boost, k)
+        if deployed:
+            triage = _offline_triage(case.text)
+            query, boost = triage["summary"], CATEGORY_CLAUSES.get(triage["category"], ())
+        else:
+            query, boost = case.text, CATEGORY_CLAUSES.get(case.category or "", ())
+        got = retrieve(query, boost, k)
         r, s, m = _metrics(got, case.must_retrieve)
         rec.append(r)
         st.append(s)
@@ -118,7 +126,17 @@ if __name__ == "__main__":
         evaluate("RRF dense-weighted 2:1", make_rrf(weights=(2.0, 1.0)), K),
         evaluate("blend, no category boost", make_no_boost(make_blend()), K),
     ]
+    print("\noracle path: raw complaint text, gold category (an upper bound)")
     report(results, K)
+
+    # What production sends. Offline the summary is the keyword stub's, which is
+    # not the English rewrite a real triage model writes, so the Hinglish and
+    # Hindi columns here are a floor, not a forecast. Run with a key to measure.
+    deployed = [evaluate(r.name, fn, K, deployed=True) for r, fn in zip(results, [
+        make_dense_only(), make_blend(), make_rrf(), make_rrf(weights=(2.0, 1.0)),
+        make_no_boost(make_blend())], strict=True)]
+    print("\ndeployed path: triage summary, predicted category (offline stub triage)")
+    report(deployed, K)
 
     best = max(results, key=lambda r: (r.strict, r.mrr))
     print(f"\nbest: {best.name}")

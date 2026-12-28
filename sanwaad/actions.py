@@ -69,8 +69,16 @@ class Validation(BaseModel):
 def make_action(kind: ActionKind, *, case_id: str, reason: str,
                 reference: Optional[str] = None, amount_inr: Optional[float] = None,
                 proposed_by: str = "plan") -> ProposedAction:
-    """A stable id, so the same proposal made twice is recognisably the same."""
-    digest = hashlib.sha256(f"{kind}|{case_id}|{reference or ''}".encode()).hexdigest()[:8]
+    """A stable id, so the same proposal made twice is recognisably the same.
+
+    The amount is part of it, so a corrected proposal is visibly not the
+    original. The reason is not: a model rephrases it on every run, which
+    would make one proposal look like two. The idempotency key in `tool_args`
+    deliberately ignores the amount, so a correction can never reverse the
+    same debit twice.
+    """
+    amount = "" if amount_inr is None else f"{amount_inr:g}"
+    digest = hashlib.sha256(f"{kind}|{case_id}|{reference or ''}|{amount}".encode()).hexdigest()[:8]
     return ProposedAction(
         id=f"act_{digest}", kind=kind, tool=_TOOL_FOR[kind], risk=_RISK_FOR[kind],
         case_id=case_id, reason=reason[:200], reference=reference,

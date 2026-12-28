@@ -57,7 +57,11 @@ class Verifier:
     check: Callable[[FinalAnswer, ContextWindow], Verdict]
 
 
-_AMOUNT = re.compile(r"₹\s?([\d,]+(?:\.\d+)?)")
+_NUM = r"(\d[\d,]*(?:\.\d+)?)"
+# "₹5,000", "Rs. 5000", "INR 5,000" and "5,000 rupees". The symbol alone let
+# "Rs 5,000" in a reply go unchecked.
+_AMOUNT = re.compile(
+    r"(?:₹|\brs\.?|\binr)\s?" + _NUM + r"|\b" + _NUM + r"\s?(?:rupees?|rs\b\.?|inr\b)", re.I)
 _REFERENCE = re.compile(r"\b(?:NP-TXN-[A-Z0-9-]+|REV-[A-F0-9]{8}|TKT-[A-F0-9]{8})\b")
 _TIMELINE = re.compile(
     r"\b\d+\s*(?:working\s+|business\s+)?(?:hours?|hrs?|days?)\b|\bT\s*\+\s*\d\b", re.I)
@@ -65,7 +69,8 @@ _TIMELINE = re.compile(
 
 def _amounts(text: str) -> set[float]:
     out = set()
-    for raw in _AMOUNT.findall(text or ""):
+    for groups in _AMOUNT.findall(text or ""):
+        raw = next((g for g in groups if g), "").rstrip(",")
         try:
             out.add(float(raw.replace(",", "")))
         except ValueError:
@@ -86,12 +91,15 @@ def check_guardrails(answer: FinalAnswer, window: ContextWindow) -> Verdict:
 
 
 def check_facts_traced(answer: FinalAnswer, window: ContextWindow) -> Verdict:
-    """Every amount and identifier in the reply must have been observed.
+    """Every amount and identifier in the reply must trace to something a tool returned.
 
     The failure it exists for: the order lookup timed out, and the agent wrote a
-    confident reply with a reference number anyway.
+    confident reply with a reference number anyway. The customer's own message
+    is not a source: it is untrusted, and repeating a user-typed amount back as
+    fact is the same invention with an extra step. Verifier feedback is not a
+    source either, since it quotes the very value it just rejected.
     """
-    seen = window.all_seen_text()
+    seen = window.observed_text()
     refs = [r for r in _REFERENCE.findall(answer.text) if r not in seen]
     seen_amounts = _amounts(seen)
     amounts = [a for a in _amounts(answer.text) if a not in seen_amounts]

@@ -351,6 +351,7 @@ async def _call_tool(ctx: LoopContext, decision: Decision, step: dict) -> None:
         args.setdefault("idempotency_key", f"{ctx.case_id}:loop-ticket")
 
     result = await REGISTRY.call(tool, args, agent=ctx.config.agent, trace_id=ctx.run_id)
+    ctx.window.record_query(args)
     if result.ok:
         ctx.window.observe(ctx.meter.iterations, tool, output=result.output)
         step["outcome"] = "ok"

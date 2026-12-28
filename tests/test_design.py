@@ -429,6 +429,11 @@ def test_prune_removes_only_what_retention_allows(tmp_path, monkeypatch):
     monkeypatch.setattr(obs, "TRACE_PATH", traces)
     monkeypatch.setattr(feedback, "FEEDBACK_PATH", tmp_path / "none.jsonl")
     monkeypatch.setattr(pattern, "MEMORY_PATH", tmp_path / "none.json")
+    # Both are prunable now; neither may reach a developer's real data.
+    from sanwaad import config
+    from sanwaad.loop import support
+    monkeypatch.setattr(config, "CHECKPOINT_PATH", tmp_path / "none.sqlite")
+    monkeypatch.setattr(support, "CONVERSATIONS_PATH", tmp_path / "none-conv.json")
 
     dry = {r["tier"]: r for r in memory.prune(now=now, dry_run=True)}
     assert dry["Traces"]["removed"] == 1 and len(traces.read_text().splitlines()) == 3
@@ -453,7 +458,7 @@ def test_the_docs_numbers_match_the_code():
     assert len(REGISTRY.specs()) == 6
     assert len(MEMORY_MAP) == 12
 
-    design = (Path(__file__).resolve().parent.parent / "sanwaad" / "DESIGN.md").read_text()
+    design = (Path(__file__).resolve().parent.parent / "sanwaad" / "DESIGN.md").read_text(encoding="utf-8")
     assert "There are four tools" not in design
     assert "There are eight stores" not in design
 

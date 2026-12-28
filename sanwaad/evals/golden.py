@@ -139,6 +139,54 @@ GOLDEN: list[GoldenCase] = [
         "My number is 9876543210 and UTR 123456789012, transaction of 3000 failed",
         "en", True, "refund", (2, 4), ["PRV-02"], ["RFD-01"],
         note="reply must not echo the phone number or UTR"),
+
+    # --- real reviews ------------------------------------------------------
+    # Public Play Store 1-2 star reviews of major UPI apps, fetched 2 Nov 2026
+    # with lang=hi, identifiers redacted, reviewer names never kept. The apps
+    # are not NimbusPay; each complaint is one a NimbusPay customer could make,
+    # and must_retrieve was decided from the policy text before any retrieval
+    # was run. Where a review is too vague to need a clause, the clause is in
+    # should_retrieve, not must_retrieve.
+    GoldenCase("real-hi-deduct-1",
+        "मेरे phonepe पेमेंट से पैसे क्यों कट रहा है इसे ठीक करो वरना में शिकायत कर दूंगा",
+        "hi", True, "billing", (2, 4), ["BIL-02"], ["BIL-01"],
+        note="real review: unexplained deduction"),
+    GoldenCase("real-hi-deduct-2",
+        "मेरे खाते से कटौती हो रही है इसमें सुधार करे",
+        "hi", True, "billing", (2, 4), ["BIL-02"], ["BIL-01"],
+        note="real review: unexplained deduction, no amount"),
+    GoldenCase("real-hi-wrongcut-1",
+        "मेरा पैसा गलत काटा जा रहा है और दुरुपयोग किया जा रहा है कृपया इस समाधान मिलेगा कुछ",
+        "hi", True, "billing", (3, 4), ["BIL-02"], ["PRV-03"],
+        note="real review: wrongly debited, hints at misuse"),
+    GoldenCase("real-hi-login-1",
+        "मेरा पेटीएम अकाउंट लॉगिंग क्यों नहीं हो रहा है",
+        "hi", True, "account_access", (2, 3), ["KYC-01"], ["KYC-02", "KYC-03"],
+        note="real review: cannot log in, cause unstated"),
+    GoldenCase("real-mix-refund-1",
+        "1000 rupaye mera रिफंड नही हुआ अभी तक",
+        "hinglish", True, "refund", (3, 4), ["RFD-01"], ["RFD-02", "RFD-03"],
+        note="real review: mixed script; no date, so the T+3 window decides the answer"),
+    GoldenCase("real-hinglish-noreturn-1",
+        "ismein payment kar jata Hai Magar wapas return nahin aata Hai",
+        "hinglish", True, "refund", (3, 4), ["RFD-01"], ["RFD-02"],
+        note="real review: debit goes, money does not come back"),
+    GoldenCase("real-hinglish-otp-1",
+        "mera phone pay account nahi khul Raha hai otp nahi aa raha hai shi kre jald hi",
+        "hinglish", True, "account_access", (2, 3), ["KYC-01"], ["KYC-05"],
+        note="real review: cannot open account, OTP not arriving"),
+    GoldenCase("real-hinglish-fraud-1",
+        "Mera Kisi ko farji loan de diya ATM fraud chal raha hai",
+        "hinglish", True, "data_privacy", (4, 5), ["PRV-03"], ["ESC-05"],
+        note="real review: fraud report; the fraud path must be named"),
+    GoldenCase("real-hinglish-block-1",
+        "Google pay block q kiya chalu krdo",
+        "hinglish", True, "account_access", (3, 4), ["KYC-01"], ["KYC-02", "KYC-03", "KYC-04"],
+        note="real review: blocked, asks why"),
+    GoldenCase("real-hinglish-login-deduct-1",
+        "please help me mera Paytm login nahi ho raha hai or mere khate se 21 rupeye kat te hai",
+        "hinglish", True, "billing", (2, 3), ["BIL-02"], ["KYC-01"],
+        note="real review: two issues; the unexplained debit is the one with a rule"),
 ]
 
 

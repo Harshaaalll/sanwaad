@@ -28,7 +28,10 @@ def isolated(root: Optional[Path] = None) -> Iterator[Path]:
     from ..tools import ledger as ledger_mod
     from ..tools import registry as registry_mod
 
-    tmp = tempfile.TemporaryDirectory(prefix="sanwaad-eval-") if root is None else None
+    # Windows refuses to delete the checkpoint file while the shared connection
+    # still holds it; a leftover temp file must not fail the eval it served.
+    tmp = (tempfile.TemporaryDirectory(prefix="sanwaad-eval-", ignore_cleanup_errors=True)
+           if root is None else None)
     base = Path(tmp.name) if tmp else root
     base.mkdir(parents=True, exist_ok=True)
 

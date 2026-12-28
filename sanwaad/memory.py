@@ -13,10 +13,10 @@ of remembered data, and each lives where its ACCESS PATTERN says it should:
 
 For every kind this module states: where it is stored, what it holds, how long
 it is kept, whether it may reach a model, and what happens to personal data.
-`prune()` enforces retention for the tiers marked prunable. Two are not: the
-checkpoint database (SQLite, not a dated file) and conversation memory, whose
-30 days are honoured at recall but never deleted. The table below is the
-authority on which is which — `prunable` is a field, not a claim in prose.
+`prune()` enforces retention for the tiers marked prunable, and the console
+server runs it at start and once a day (`SANWAAD_PRUNE_HOURS`, 0 turns it off).
+The table below is the authority on which tiers are prunable — `prunable` is a
+field, not a claim in prose.
 
     python -m sanwaad.memory           the map, and what pruning would remove
     python -m sanwaad.memory --apply   actually prune
@@ -56,11 +56,13 @@ MEMORY_MAP: list[MemoryTier] = [
         "Workflow state", "state", "LangGraph checkpointer (SQLite)",
         ("sanwaad.config", "CHECKPOINT_PATH"),
         "One case in flight: every agent's conclusion, the pending interrupt, costs",
-        90, False,
+        90, True,
         "Selected fields per step — never the whole state",
         "Raw complaint text, because the reply depends on it",
         "A case parked on a human for two days must survive a restart. That is "
-        "state, not memory, and it belongs in a durable low-latency store."),
+        "state, not memory, and it belongs in a durable low-latency store. Pruning "
+        "removes a case only when its last checkpoint is past retention AND it is "
+        "not waiting on a person: a case parked for 100 days is still a case."),
     MemoryTier(
         "Cross-case window", "working", "JSON file, bounded to 500 entries",
         ("sanwaad.pattern", "MEMORY_PATH"),
@@ -134,12 +136,12 @@ MEMORY_MAP: list[MemoryTier] = [
         "Conversation memory", "episodic", "JSON file, 5 turns per customer",
         ("sanwaad.loop.support", "CONVERSATIONS_PATH"),
         "What earlier support turns decided: intent, outcome, the open ticket",
-        30, False,
+        30, True,
         "Yes — one line per earlier turn, at the start of the next turn",
         "Decisions only, redacted; no live facts",
         "A returning customer should not start again or get a second ticket. Live "
         "facts go stale, so only decisions are kept; turns older than 30 days are "
-        "ignored at recall."),
+        "ignored at recall and deleted by pruning."),
     MemoryTier(
         "Loop run log", "audit", "JSONL",
         ("sanwaad.loop.kernel", "LOOP_RUNS_PATH"),
@@ -214,6 +216,97 @@ def _prune_json_list(path: Path, floor: datetime, dry_run: bool) -> tuple[int, i
     return len(kept), removed, undated
 
 
+def _prune_json_by_key(path: Path, floor: datetime, dry_run: bool) -> tuple[int, int, int]:
+    """A {key: [dated turns]} file: drop old turns, then keys left with none."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return 0, 0, 0
+    kept_data, kept, removed, undated = {}, 0, 0, 0
+    for key, turns in data.items():
+        keep = []
+        for turn in turns:
+            at = _parse(turn.get("at")) if isinstance(turn, dict) else None
+            if at is None:
+                undated += 1
+                keep.append(turn)
+            elif at < floor:
+                removed += 1
+            else:
+                keep.append(turn)
+        if keep:
+            kept_data[key] = keep
+        kept += len(keep)
+    if removed and not dry_run:
+        path.write_text(json.dumps(kept_data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return kept, removed, undated
+
+
+def _prune_checkpoints(path: Path, floor: datetime, dry_run: bool) -> tuple[int, int, int]:
+    """Whole cases (LangGraph threads) whose newest checkpoint is past retention.
+
+    Returns (kept, removed, parked) counted in cases. A case waiting on a person
+    is kept however old it is: deleting it would lose a complaint nobody has
+    answered, and the 90 days exist to bound finished work. A checkpoint whose
+    time cannot be read is kept, as with the dated files.
+    """
+    import sqlite3
+
+    from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+
+    if not path.exists():
+        return 0, 0, 0
+    serde = JsonPlusSerializer()
+    conn = sqlite3.connect(path, timeout=30)
+    try:
+        try:
+            latest = conn.execute(
+                "SELECT thread_id, MAX(checkpoint_id) FROM checkpoints GROUP BY thread_id").fetchall()
+        except sqlite3.DatabaseError:
+            return 0, 0, 0
+        stale, kept, parked = [], 0, 0
+        for thread_id, checkpoint_id in latest:
+            row = conn.execute(
+                "SELECT type, checkpoint FROM checkpoints WHERE thread_id=? AND checkpoint_id=?",
+                (thread_id, checkpoint_id)).fetchone()
+            try:
+                at = _parse(serde.loads_typed(row)["ts"])
+            except Exception:
+                at = None
+            if at is None or at >= floor:
+                kept += 1
+                continue
+            waiting = conn.execute(
+                "SELECT 1 FROM writes WHERE thread_id=? AND checkpoint_id=? "
+                "AND channel='__interrupt__' LIMIT 1", (thread_id, checkpoint_id)).fetchone()
+            if waiting:
+                parked += 1
+                kept += 1
+            else:
+                stale.append(thread_id)
+        if stale and not dry_run:
+            with conn:
+                for thread_id in stale:
+                    conn.execute("DELETE FROM writes WHERE thread_id=?", (thread_id,))
+                    conn.execute("DELETE FROM checkpoints WHERE thread_id=?", (thread_id,))
+        return kept, len(stale), parked
+    finally:
+        conn.close()
+
+
+def _pruner_for(path: Path):
+    if path.suffix == ".sqlite":
+        return _prune_checkpoints
+    if path.suffix == ".json":
+        try:
+            if isinstance(json.loads(path.read_text(encoding="utf-8")), dict):
+                return _prune_json_by_key
+        except (json.JSONDecodeError, OSError):
+            pass
+        return _prune_json_list
+    return _prune_jsonl
+
+
 def prune(now: Optional[datetime] = None, dry_run: bool = False) -> list[dict]:
     """Apply each prunable tier's retention. Returns one report row per tier."""
     now = now or datetime.now(timezone.utc)
@@ -223,10 +316,11 @@ def prune(now: Optional[datetime] = None, dry_run: bool = False) -> list[dict]:
             continue
         path = tier.path()
         floor = now - timedelta(days=tier.retention_days)
-        pruner = _prune_json_list if path.suffix == ".json" else _prune_jsonl
-        kept, removed, undated = pruner(path, floor, dry_run)
+        kept, removed, undated = _pruner_for(path)(path, floor, dry_run)
         report.append({"tier": tier.name, "path": str(path), "retention_days": tier.retention_days,
-                       "kept": kept, "removed": removed, "undated_kept": undated,
+                       "kept": kept, "removed": removed,
+                       # kept though possibly past retention: undated rows, or cases waiting on a person
+                       "kept_regardless": undated,
                        "dry_run": dry_run})
     return report
 

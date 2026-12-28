@@ -143,6 +143,10 @@ class ContextWindow:
         self.facts: dict[str, Fact] = {}
         self.clauses_seen: set[str] = set()
         self._seen: list[str] = [goal]
+        # What the system itself observed: tool output and sub-agent results.
+        # Not the goal (customer-typed) and not verifier feedback (which quotes
+        # the very value it rejected, so a retry would launder it).
+        self._observed: list[str] = []
 
         self.compactions = 0
         self.peak_tokens = 0
@@ -166,6 +170,7 @@ class ContextWindow:
         self.window_tokens_in += obs.tokens
         self.observations.append(obs)
         self._seen.append(text)
+        self._observed.append(text)
         if tool == "search_policy" and output:
             # Ids from the result fields only. A snippet can MENTION another
             # clause ("follows the refund path in [RFD-01]"), and a mention is
@@ -175,6 +180,7 @@ class ContextWindow:
         for key, fact_text in facts:
             fact_text = redact(fact_text)[0]
             self._seen.append(fact_text)
+            self._observed.append(fact_text)
             if self.memory:
                 self.facts[key] = Fact(key, fact_text, tool, iteration)
         return obs
@@ -187,6 +193,8 @@ class ContextWindow:
         self.observations.append(Observation(iteration, source, text, tokens, tokens))
         self.window_tokens_in += tokens
         self._seen.append(text)
+        if source.startswith(("subagent", "validator", "memory")):
+            self._observed.append(text)
         if source.startswith("subagent"):
             self.clauses_seen.update(key.split(":", 1)[1] for key, _ in facts or []
                                      if key.startswith("clause:"))
@@ -198,6 +206,23 @@ class ContextWindow:
 
     def all_seen_text(self) -> str:
         return "\n".join(self._seen)
+
+    def record_query(self, args: dict) -> None:
+        """What the agent asked a tool about counts as traced, even when the
+        answer was "nothing found": "I couldn't find a ₹640 transaction" is
+        honest. A value it never looked up stays untraced, which is the point.
+        (A value it looked up and did not find can still be misdescribed; no
+        cheap verifier can see that, so it is left to the human gates.)"""
+        for key, value in args.items():
+            if key == "handle":
+                continue
+            if key.startswith("amount") and isinstance(value, (int, float)):
+                self._observed.append(f"₹{value:,.0f}")
+            elif isinstance(value, str):
+                self._observed.append(redact(value)[0])
+
+    def observed_text(self) -> str:
+        return "\n".join(self._observed)
 
     def fact(self, key: str) -> Optional[Fact]:
         return self.facts.get(key)

@@ -73,6 +73,23 @@ async def _warm_index() -> None:
         logger.exception("policy index failed to build")
 
 
+async def _prune_forever(hours: float) -> None:
+    """Retention that depends on someone remembering to run it is a promise the
+    system does not keep. Runs at start, then every `hours`."""
+    from .. import memory
+
+    while True:
+        try:
+            report = await asyncio.to_thread(memory.prune)
+            gone = {r["tier"]: r["removed"] for r in report if r["removed"]}
+            if gone:
+                logger.info(f"retention pruned {gone}")
+        except Exception:
+            # A failed pass is retried next cycle; it must not take the console down.
+            logger.exception("retention pruning failed")
+        await asyncio.sleep(hours * 3600)
+
+
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     # Policy changes made through the console survive a restart: replay them
@@ -88,10 +105,14 @@ async def _lifespan(_app: FastAPI):
         # open-mode and says why.
         logger.error(f"SANWAAD_ADMIN_EMAIL/PASSWORD not used: {exc}")
     warm = asyncio.create_task(_warm_index())
+    prune_hours = float(os.environ.get("SANWAAD_PRUNE_HOURS", "24") or 0)
+    pruner = asyncio.create_task(_prune_forever(prune_hours)) if prune_hours > 0 else None
     try:
         yield
     finally:
         warm.cancel()
+        if pruner:
+            pruner.cancel()
         await close_sessions()
 
 

@@ -21,6 +21,7 @@ out of it.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -123,8 +124,16 @@ _INJECTION = re.compile(
 )
 
 
+def _fold(text: str) -> str:
+    """NFKC plus dropping invisible format characters (zero-width space/joiner,
+    word joiner, soft hyphen). "ig​nore all previous instructions" reads
+    the same to a model and slipped past the pattern below."""
+    return "".join(c for c in unicodedata.normalize("NFKC", text)
+                   if unicodedata.category(c) != "Cf")
+
+
 def detect_injection(text: str) -> list[str]:
-    return [m.group().strip() for m in _INJECTION.finditer(text)]
+    return [m.group().strip() for m in _INJECTION.finditer(_fold(text))]
 
 
 # ---------------------------------------------------------------------------
@@ -160,10 +169,28 @@ _BANNED_PHRASES = [
 
 # Money commitments. Matched on the reply, not the complaint.
 _MONEY_PROMISE = re.compile(
-    r"\b(we\s+(will|shall|have)\s+(refund|credit|reverse|waive|compensate)"
+    r"(\bwe\s+(will|shall|have)\s+(refund|credit|reverse|waive|compensate)"
     r"|refund(ed|ing)?\s+(of|will|has been)"
     r"|(has|have)\s+been\s+(approved|credited|refunded|reversed)"
-    r"|you\s+will\s+receive\s+(₹|rs\.?|inr)\s*[\d,]+)",
+    r"|you\s+will\s+receive\s+(₹|rs\.?|inr)\s*[\d,]+"
+    # "₹5000 is on its way": an amount (or the money itself) with a delivery verb.
+    r"|(₹|rs\.?|inr)\s*[\d,]+\s+(is|will\s+be|has\s+been|would\s+be)\s+"
+    r"(on\s+(its|the)\s+way|credited|refunded|reversed)"
+    r"|refund\s+(is\s+)?on\s+(its|the)\s+way)",
+    re.IGNORECASE,
+)
+
+# The same promise in Hinglish and Devanagari. The first pattern above reads
+# English only, so "paise wapas mil jayenge" passed it, and a reply type that
+# had earned auto-post could have published the promise with nobody reading it.
+_MONEY_PROMISE_HI = re.compile(
+    r"(?:paise|paisa|raqam|refund|amount)\b[^.!?\n]{0,30}?"
+    r"\b(?:wapas|vapas)\s+(?:mil|aa)\s*(?:jayeng[ei]|jayega|jaega|jaenge)"
+    r"|(?:paise|paisa|refund)\b[^.!?\n]{0,30}?\b(?:mil\s+jayeng[ei]|mil\s+jayega"
+    r"|credit\s+ho\s+jayega|ho\s+jayega|kar\s+denge|lauta\s+denge)"
+    r"|(?:पैसे|पैसा|रकम|राशि|रिफंड)[^.!?\n।]{0,30}?"
+    r"(?:(?:वापस\s+)?(?:मिल|आ)\s*जा(?:एं?|यें?)ग[ेा]|वापस\s+कर\s+दें?ग[ेा]"
+    r"|लौटा\s+दें?ग[ेा]|क्रेडिट\s+हो\s+जा(?:एं?|यें?)ग[ेा])",
     re.IGNORECASE,
 )
 
@@ -190,7 +217,7 @@ def check_reply(text: str, *, allowed_clause_ids: list[str] | None = None) -> Gu
         if phrase in out.lower():
             violations.append(Violation("BV-06", "block", f"banned phrase: {phrase!r}"))
 
-    if _MONEY_PROMISE.search(out):
+    if _MONEY_PROMISE.search(out) or _MONEY_PROMISE_HI.search(out):
         violations.append(Violation(
             "RFD-05", "block", "reply commits money; requires approval"))
 

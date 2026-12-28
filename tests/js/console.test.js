@@ -335,7 +335,11 @@ test("an explore report flags approximate categories offline and never shows raw
   assert.match(html, /Categories are approximate/);
   assert.match(html, /Fraud &amp; privacy/);
   assert.doesNotMatch(html, /data_privacy/);
-  assert.match(html, /10\.5M/, "millions of ratings are shown compactly");
+  // The console formats for the viewer's locale (10.5M in en-US, 1.1Cr in en-IN),
+  // so the test asks the same locale instead of hard-coding one reader's answer.
+  const compact = new Intl.NumberFormat(undefined, {notation: "compact", maximumFractionDigits: 1}).format(10529355);
+  assert.ok(html.includes(`<span>${compact}</span>`), `millions of ratings are shown compactly (${compact})`);
+  assert.doesNotMatch(html, /<span>10,?529,?355<\/span>/);
   assert.match(html, /&lt;b&gt;refund&lt;\/b&gt;/, "review text is escaped, never run as HTML");
   assert.doesNotMatch(api.exploreReportHtml({...report, models: "live"}), /Categories are approximate/);
 });
