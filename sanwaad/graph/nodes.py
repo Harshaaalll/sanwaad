@@ -305,8 +305,8 @@ def _offline_triage(text: str) -> dict:
         if any(_keyword_in(k, low) for k in keys):
             category = cat
             break
-    # Keywords only know listed words. Reading by meaning got 84% of a 480-row
-    # sample right against their 61%, so they are now just a tie-breaker.
+    # Keywords only know listed words: on complaints nobody tuned them for they got
+    # 41% right (`evals.bulk triage-unseen`). They are now just a tie-breaker.
     category = Category(read_category(text, category.value))
 
     if _REGULATORY_PATTERNS.search(text):

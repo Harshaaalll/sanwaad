@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results: what holds, and what still goes wrong</title>
+<meta name="description" content="Sanwaad tested on thousands of made-up cases.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><a class="brand" href="./">संवाद Sanwaad</a><nav aria-label="Pages"><a href="./">Home</a> <a href="refund.html">Try it</a> <a href="cases.html">Cases</a> <a href="how.html">How it works</a> <a href="results.html" aria-current="page">Results</a></nav></div></header>
+<main>
+  <h1>What holds, and what still goes wrong</h1>
+  <p class="dim">Money rules must be right every time. Reading people’s words never will be, so the misses are shown too.</p>
+
+  <h2>Money and safety</h2>
+  <div id="holds"></div>
+
+  <h2>Reading complaints: before and after</h2>
+  <p class="dim small">Sanwaad used to match keywords. Now it compares a complaint with examples of how customers really talk. These test complaints were written separately, by an AI author who had seen only the policy and not those examples.</p>
+  <div id="reads"></div>
+
+  <h2>Still weak</h2>
+  <div id="weak"></div>
+
+  <div class="end small">
+    <p><b>What these numbers are not.</b> The complaints are made up and built from templates. They show how the rules behave, not how real customers would rate it. No live AI chat model was used.</p>
+    <p class="dim" id="source"></p>
+  </div>
+</main>
+<script src="results.js"></script>
+<script>
+  const R = window.RESULTS, $ = id => document.getElementById(id), n = x => x.toLocaleString("en-IN");
+  const pct = (a, b) => Math.round(a / b * 100) + "%";
+  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+  const bar = (a, b, cls) => { const d = el("div", "", "bar " + (cls || "")), i = el("i", ""); i.style.width = a / b * 100 + "%"; d.append(i); return d; };
+  function score(into, r) {
+    const box = el("section", "", "score"), top = el("div", "");
+    top.append(el("span", r.name), el("b", n(r.right) + " of " + n(r.rows)));
+    box.append(top, bar(r.right, r.rows, r.weak ? "was" : ""), el("p", r.note, "small dim")); $(into).append(box);
+  }
+  R.holds.forEach(r => score("holds", r));
+  R.weak.forEach(r => score("weak", { ...r, weak: true }));
+  R.reads.forEach(r => {
+    const box = el("section", "", "score");
+    box.append(el("b", r.name));
+    [["Before", r.before, "was"], ["After", r.after, "now"]].forEach(([label, v, cls]) => {
+      const k = el("div", "", "key"); k.append(el("span", label), bar(v, r.rows, cls), el("span", pct(v, r.rows))); box.append(k);
+    });
+    box.append(el("p", n(r.rows) + " unseen complaints. " + r.note, "small dim")); $("reads").append(box);
+  });
+  $("source").textContent = "Measured " + R.date + ". ";
+  const a = el("a", "See the test run"); a.href = R.run; $("source").append(a);
+</script>
+</body>
+</html>

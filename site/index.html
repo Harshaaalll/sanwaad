@@ -3,185 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sanwaad: approve a refund, then try to cheat it</title>
-<meta name="description" content="A complaint agent where AI suggests, code checks and a person approves. Try to break the refund yourself.">
-<style>
-  /* Colours are the review console's own, so the two read as one product. */
-  :root {
-    --bg:#f5f6f8; --panel:#fff; --panel-2:#eef1f5; --line:#dde2ea; --fg:#18202c; --dim:#5a6475;
-    --accent:#2e5bcc; --on-accent:#fff; --ok:#17704b; --ok-soft:#e3f4ec; --bad:#c0392f; --bad-soft:#fbe8e6;
-    --control:#7a8497; --brand:#25237a; --marigold:#f2a93b;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;
-  }
-  @media (prefers-color-scheme:dark) { :root {
-    --bg:#0f1218; --panel:#171b23; --panel-2:#1e2430; --line:#2a313e; --fg:#e7eaf0; --dim:#9aa4b6;
-    --accent:#6f9cff; --on-accent:#08132b; --ok:#46cf92; --ok-soft:#133528; --bad:#f07068; --bad-soft:#3d1c1a;
-    --control:#687388; --brand:#1f1d5c; color-scheme:dark; } }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 var(--sans); }
-  header { background:var(--brand); color:#fff; }
-  header div, main { max-width:620px; margin:0 auto; padding:0 18px; }
-  header div { display:flex; justify-content:space-between; align-items:center; }
-  header a { color:#fff; padding:12px 0; }
-  main { padding-bottom:56px; }
-  h1 { font-size:clamp(28px,8vw,38px); line-height:1.15; font-weight:650; letter-spacing:-.015em; margin:30px 0 10px; text-wrap:balance; }
-  h2 { font-size:19px; line-height:1.3; margin:36px 0 8px; }
-  p { margin:0 0 12px; }
-  .dim { color:var(--dim); }
-  .small { font-size:14px; }
-  code, .num { font-family:var(--mono); font-size:.92em; }
-  blockquote { margin:22px 0 0; padding:2px 0 2px 16px; border-left:3px solid var(--marigold); font-size:18px; }
-  blockquote footer { font-size:14px; color:var(--dim); margin-top:4px; }
-  ul { list-style:none; margin:0; padding:0; }
-  .rows li { padding:9px 0; border-top:1px solid var(--line); display:flex; gap:10px; }
-  .rows li > :first-child { flex:none; }
-  .tick { color:var(--ok); font-weight:700; }
-  .reply { white-space:pre-wrap; overflow-wrap:anywhere; }
-  button { font:inherit; font-weight:600; min-height:48px; width:100%; padding:10px 16px; border-radius:8px; cursor:pointer;
-           border:1px solid var(--control); background:var(--panel); color:var(--fg); text-align:left; }
-  button.go { background:var(--accent); border-color:var(--accent); color:var(--on-accent); text-align:center; margin-top:18px; }
-  button:hover { border-color:var(--accent); }
-  button[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
-  :focus-visible { outline:3px solid var(--marigold); outline-offset:2px; }
-  [hidden] { display:none !important; }
-  .slip { position:sticky; top:0; z-index:2; margin-top:30px; padding:12px 16px; background:var(--panel);
-          border:1px solid var(--fg); border-radius:4px; }
-  .slip strong { font-size:22px; font-family:var(--mono); }
-  .slip span { display:block; }
-  .tries { display:grid; gap:8px; }
-  @media (min-width:520px) { .tries { grid-template-columns:1fr 1fr; } .tries :first-child { grid-column:1/-1; } }
-  .done::after { content:" · tried"; color:var(--dim); font-weight:400; }
-  #result { margin-top:14px; padding:16px; border-radius:4px; }
-  #result.no { background:var(--bad-soft); } #result.yes { background:var(--ok-soft); }
-  #result h3 { margin:0 0 6px; font-size:24px; line-height:1.2; }
-  #result.no h3 { color:var(--bad); } #result.yes h3 { color:var(--ok); }
-  #result dl { display:grid; grid-template-columns:auto 1fr; gap:2px 14px; margin:10px 0; }
-  #result dd { margin:0; font-family:var(--mono); font-size:15px; overflow-wrap:anywhere; }
-  mark { background:var(--marigold); color:#18202c; padding:0 3px; }
-  .case { padding:20px 0 8px; border-top:1px solid var(--line); }
-  .case h3 { font-size:17px; margin:0; }
-  .case blockquote { margin:10px 0 12px; font-size:16px; }
-  .case p { font-weight:600; }
-  .end { margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
-  .end a, .small a { color:var(--accent); }
-</style>
+<title>Sanwaad: answers complaints, cannot touch the money</title>
+<meta name="description" content="An agent that handles public complaints for a payments app. AI suggests, code checks, a person approves.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div><b>संवाद Sanwaad</b><a href="https://github.com/Harshaaalll/sanwaad">Code on GitHub</a></div></header>
+<header><div><a class="brand" href="./">संवाद Sanwaad</a><nav aria-label="Pages"><a href="./" aria-current="page">Home</a> <a href="refund.html">Try it</a> <a href="cases.html">Cases</a> <a href="how.html">How it works</a> <a href="results.html">Results</a></nav></div></header>
 <main>
-  <h1>Approve this refund. Then try to cheat it.</h1>
-  <p class="dim">Sanwaad answers public complaints about a payments app. AI suggests, code checks, a person approves.</p>
+  <h1>It answers angry customers. It can’t touch their money.</h1>
+  <p class="dim">Sanwaad reads public complaints about a payments app, in English, Hindi and Hinglish. It writes the reply and suggests the fix. Only a person can approve a refund.</p>
+  <a class="go" href="refund.html">Approve a refund, then try to cheat it</a>
 
-  <blockquote><span id="complaint"></span><footer id="author"></footer></blockquote>
+  <h2>One complaint, start to finish</h2>
+  <ol class="story" id="story"></ol>
 
-  <h2>What Sanwaad worked out</h2>
-  <ul class="rows" id="facts"></ul>
-
-  <h2>The reply it drafted</h2>
-  <p class="reply" id="draft"></p>
-  <p class="dim small" id="clauses"></p>
-
-  <h2 id="refund-title"></h2>
-  <p class="dim" id="checks-intro"></p>
-  <ul class="rows small" id="checks"></ul>
-  <button class="go" id="approve"></button>
-
-  <section id="after" hidden>
-    <div class="slip" id="slip" tabindex="-1"></div>
-    <h2>Now send it, or try to cheat</h2>
-    <div class="tries" id="tries"></div>
-    <div id="result" aria-live="polite" hidden></div>
-    <p class="dim small" id="score" style="margin-top:12px"></p>
-  </section>
-
-  <h2 style="margin-top:48px">Three more complaints</h2>
-  <div id="others"></div>
-
-  <div class="end small">
-    <p><b>What is real here?</b> NimbusPay, the customer and the money are made up. The checks and refusals are not:
-    they were recorded by running Sanwaad's own code, and a test fails if the code stops behaving this way.</p>
-    <p class="dim">This page replays that recording. No AI runs here, and the reply was written by Sanwaad's offline stand-in, not a live model.</p>
+  <h2>Look around</h2>
+  <div class="doors">
+    <a href="cases.html"><b>Cases</b>A frozen wallet, an outage and a stranger after someone else’s money.</a>
+    <a href="how.html"><b>How it works</b>Every step, and who decides it: AI, code or a person.</a>
+    <a href="results.html"><b>Results</b>Tested on thousands of cases, including where it still gets things wrong.</a>
+    <a href="https://github.com/Harshaaalll/sanwaad"><b>Code</b>Open source, on GitHub.</a>
   </div>
+  <div class="end small dim">NimbusPay, the payments app, is made up. So are the customers and the money.</div>
 </main>
 <script src="case.js"></script>
 <script>
-  const C = window.CASE, $ = id => document.getElementById(id);
-  const inr = n => "₹" + Number(n).toLocaleString("en-IN");
-  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
-  const row = (list, a, b, cls) => { const li = el("li", ""); li.append(el("span", a, cls), el("span", b)); list.append(li); };
-
-  $("complaint").textContent = C.complaint.text;
-  $("author").textContent = C.complaint.author;
-  row($("facts"), "About", C.triage.category + ", severity " + C.triage.severity + " of 5", "dim");
-  row($("facts"), "Written by", "a likely " + C.author_class, "dim");
-  row($("facts"), "Stopped because", C.held_because, "dim");
-  $("draft").textContent = C.draft;
-  $("clauses").textContent = "Policy it looked up: " + C.clauses.map(c => c.heading + " (" + c.id + ")").join(", ");
-
-  // What happened, said only from recorded fields.
-  C.others.forEach(o => {
-    const box = el("section", "", "case"), list = el("ul", "", "rows small");
-    const quote = el("blockquote", o.text);
-    quote.append(el("footer", o.author));
-    row(list, "About", o.category.replace("_", " ") + ", severity " + o.severity + " of 5", "dim");
-    if (o.similar > 1) row(list, "Pattern", o.similar + " matching reports, treated as one " + o.tier, "dim");
-    row(list, "Refund", o.refund_suggested ? "suggested" : "not suggested", "dim");
-    if (o.held_because) row(list, "Stopped because", o.held_because, "dim");
-    box.append(el("h3", o.title), quote,
-      el("p", o.held_because ? "A person must review the reply first." : o.reply_drafted ? "Reply drafted." : "No reply, no refund."), list);
-    $("others").append(box);
-  });
-
-  const amount = inr(C.refund.amount_inr);
-  $("refund-title").textContent = "It suggests a " + amount + " refund";
-  $("checks-intro").textContent = "It cannot send it. First, code checks the suggestion against the payment records:";
-  C.checks.forEach(c => row($("checks"), c.passed ? "✓" : "✗", c.detail, "tick"));
-  $("approve").textContent = "Approve " + amount;
-
-  // Plain words for each attempt. The outcome itself always comes from the recording.
-  const WHY = {
-    amount: "You approved one amount. A different one needs a new approval.",
-    payment: "Your approval was for the duplicate charge, not the real order.",
-    person: "An automatic rule tried to approve it. Only a person can approve money.",
-    twice: "The first refund went through. The second was refused, even with a new approval.",
+  const C = window.CASE, inr = n => "₹" + Number(n).toLocaleString("en-IN"), amount = inr(C.refund.amount_inr);
+  const step = (title, text, person) => {
+    const li = document.createElement("li"), b = document.createElement("b");
+    b.textContent = title; li.append(b, text); if (person) li.className = "person";
+    document.getElementById("story").append(li);
   };
-  const honest = { id: "send", label: "Send it as approved", ok: C.approved.status === "executed",
-                   moved_inr: C.approved.moved_inr, sent: C.refund, message: C.approved.reversal_id };
-  const tried = new Set();
-
-  function show(t, button) {
-    const r = $("result");
-    r.hidden = false; r.className = t.ok ? "yes" : "no"; r.replaceChildren();
-    r.append(el("h3", t.ok ? "Sent. " + inr(t.moved_inr) + " moved." :
-      t.moved_inr ? "Second refund refused." : "Refused. ₹0 moved."));
-    r.append(el("p", t.ok ? "It matches your approval exactly, so it goes through." : WHY[t.id]));
-    const dl = el("dl", "");
-    const line = (k, v, changed) => { const dd = el("dd", ""); dd.append(el(changed ? "mark" : "span", v)); dl.append(el("dt", k, "dim"), dd); };
-    line("You approved", amount + " " + C.refund.reference);
-    const sent = inr(t.sent.amount_inr) + " " + t.sent.reference;
-    line("Was sent", sent, sent !== amount + " " + C.refund.reference);
-    line(t.ok ? "Receipt" : "Code said", t.message);
-    if (t.id === "twice") line("Total moved", inr(t.moved_inr));
-    r.append(dl);
-    document.querySelectorAll("#tries button").forEach(b => b.setAttribute("aria-pressed", b === button));
-    button.classList.add("done");
-    if (!t.ok) tried.add(t.id);
-    $("score").textContent = tried.size ? tried.size + " of " + C.cheats.length + " cheats tried, all refused." : "";
-    r.scrollIntoView({ block: "nearest" });
-  }
-
-  [honest, ...C.cheats].forEach(t => {
-    const b = el("button", t.label);
-    b.onclick = () => show(t, b);
-    $("tries").append(b);
-  });
-  $("approve").onclick = () => {
-    $("approve").hidden = true; $("after").hidden = false;
-    $("slip").append(el("span", "You approved", "dim small"), el("strong", amount), el("span", "for " + C.refund.reference + ", and nothing else", "small"));
-    $("slip").focus({ preventScroll: true });
-    $("after").scrollIntoView({ block: "start" });
-  };
+  step("A customer posts", C.complaint.text);
+  step("AI suggests", "A reply, and a " + amount + " refund.");
+  step("Code checks", C.checks.filter(c => c.passed).length + " of " + C.checks.length + " checks pass against the payment records.");
+  step("A person approves", "Exactly " + amount + ", for exactly this payment.", true);
+  step(C.approved.status === "executed" ? "Refund sent" : "Refund not sent", inr(C.approved.moved_inr) + " moved. Change anything after approval and it is refused.");
 </script>
 </body>
 </html>
