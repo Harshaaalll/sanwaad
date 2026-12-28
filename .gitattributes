@@ -1,0 +1,2 @@
+# Shell scripts run in Linux; a CRLF checkout on Windows breaks them.
+*.sh text eol=lf
