@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from ..connectors import get_connector
 from .contracts import ErrorCode, Risk, ToolFailure, ToolSpec
-from .ledger import BACKEND
+from .ledger import BACKEND, same_amount
 from .registry import REGISTRY
 
 _REFERENCE = r"^NP-TXN-[A-Z0-9-]{1,20}$"
@@ -145,7 +145,7 @@ async def _initiate_reversal(args: InitiateReversalIn) -> InitiateReversalOut:
     txn = BACKEND.get(args.reference)
     if txn is None:
         raise ToolFailure(ErrorCode.NOT_FOUND, f"no transaction {args.reference}")
-    if abs(txn.amount_inr - args.amount_inr) >= 0.01:
+    if not same_amount(txn.amount_inr, args.amount_inr):
         # The backend checks too. Validation upstream is not a reason for the
         # system of record to accept an amount it does not hold.
         raise ToolFailure(ErrorCode.INVALID_INPUT, "amount does not match the transaction")

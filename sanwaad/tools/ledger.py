@@ -72,6 +72,12 @@ _SEED: list[dict] = [
 ]
 
 
+def same_amount(a: float, b: float) -> bool:
+    """Equal to the paisa. `abs(a - b) < 0.01` is not that test: in floats
+    4123.46 - 4123.45 is just under 0.01, so some refunds one paisa off passed."""
+    return abs(a - b) < 0.005      # half a paisa; NaN compares false
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -134,7 +140,7 @@ class MockBackend:
         if reference:
             rows = [t for t in rows if t.reference == reference]
         if amount_inr is not None:
-            rows = [t for t in rows if abs(t.amount_inr - amount_inr) < 0.01]
+            rows = [t for t in rows if same_amount(t.amount_inr, amount_inr)]
         return rows
 
     def reversal_for(self, reference: str) -> Optional[dict]:

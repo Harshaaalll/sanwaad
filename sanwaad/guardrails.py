@@ -176,6 +176,8 @@ _MONEY_PROMISE = re.compile(
     # "₹5000 is on its way": an amount (or the money itself) with a delivery verb.
     r"|(₹|rs\.?|inr)\s*[\d,]+\s+(is|will\s+be|has\s+been|would\s+be)\s+"
     r"(on\s+(its|the)\s+way|credited|refunded|reversed)"
+    # "Expect ₹320 back in your account", "Your ₹320 is coming back to you".
+    r"|(₹|rs\.?|inr)\s*[\d,]+\s+(is\s+coming\s+)?back\s+(in|to)\s+you"
     r"|refund\s+(is\s+)?on\s+(its|the)\s+way)",
     re.IGNORECASE,
 )

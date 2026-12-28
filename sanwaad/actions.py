@@ -29,7 +29,7 @@ from typing import Callable, Literal, Optional
 from pydantic import BaseModel, Field
 
 from .config import ACTIONS
-from .tools.ledger import BACKEND, MockBackend, Transaction
+from .tools.ledger import BACKEND, MockBackend, Transaction, same_amount
 
 ActionKind = Literal["reversal", "ticket"]
 
@@ -174,7 +174,7 @@ def validate_action(
           "handle is verified against the account" if txn.handle_verified
           else "handle was claimed, never verified — confirm identity first")
 
-    amount_ok = action.amount_inr is not None and abs(txn.amount_inr - action.amount_inr) < 0.01
+    amount_ok = action.amount_inr is not None and same_amount(txn.amount_inr, action.amount_inr)
     check("amount_matches", amount_ok,
           f"₹{txn.amount_inr:,.0f} matches the ledger" if amount_ok
           else f"proposed ₹{action.amount_inr or 0:,.0f}, ledger says ₹{txn.amount_inr:,.0f}")

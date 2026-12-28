@@ -8,7 +8,7 @@
 git clone https://github.com/Harshaaalll/sanwaad && cd sanwaad && pip install -r requirements.txt && python -m sanwaad.demo
 ```
 
-**Try it on a phone:** open `site/index.html`, approve a refund, then try to cheat it.
+**Try it: [sanwaad.vercel.app](https://sanwaad.vercel.app)**. Approve a refund, then try to cheat it.
 Every refusal on that page is a recording of this code, and a test fails if it goes stale
 (`python -m sanwaad.walkthrough` records it again).
 
@@ -31,6 +31,7 @@ python -m sanwaad.demo                # the whole system, offline
 python -m sanwaad.loop                # the support agent loop, pass by pass
 python -m sanwaad.evals.trajectory    # grade every step of 15 scenarios
 python -m sanwaad.evals.adversarial   # 23 attacks on the money path, 24 injection strings
+python -m sanwaad.evals.bulk          # the same rules on 1,000+ synthetic rows each
 ```
 
 ---
