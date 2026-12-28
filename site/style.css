@@ -78,7 +78,7 @@ a.go { display:block; background:var(--accent); color:var(--on-accent); text-ali
 .who { font-size:14px; color:var(--dim); }
 .person .who { color:var(--fg); font-weight:600; }
 .score { padding:14px 0; border-top:1px solid var(--line); }
-.score div { display:flex; justify-content:space-between; gap:12px; }
+.score .top { display:flex; justify-content:space-between; gap:12px; }
 .score b { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .bar { height:10px; background:var(--panel-2); margin-top:6px; }
 .bar i { display:block; height:100%; background:var(--ok); }

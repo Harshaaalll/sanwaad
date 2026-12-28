@@ -35,7 +35,7 @@
   const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
   const bar = (a, b, cls) => { const d = el("div", "", "bar " + (cls || "")), i = el("i", ""); i.style.width = a / b * 100 + "%"; d.append(i); return d; };
   function score(into, r) {
-    const box = el("section", "", "score"), top = el("div", "");
+    const box = el("section", "", "score"), top = el("div", "", "top");
     top.append(el("span", r.name), el("b", n(r.right) + " of " + n(r.rows)));
     box.append(top, bar(r.right, r.rows, r.weak ? "was" : ""), el("p", r.note, "small dim")); $(into).append(box);
   }
