@@ -2,6 +2,16 @@
 
 [![tests](https://github.com/Harshaaalll/sanwaad/actions/workflows/ci.yml/badge.svg)](https://github.com/Harshaaalll/sanwaad/actions/workflows/ci.yml)
 
+**Turns angry public complaints about a payments app into cited replies and proposed fixes, with a person approving every refund. For support teams.**
+
+```bash
+git clone https://github.com/Harshaaalll/sanwaad && cd sanwaad && pip install -r requirements.txt && python -m sanwaad.demo
+```
+
+**Try it on a phone:** open `site/index.html`, approve a refund, then try to cheat it.
+Every refusal on that page is a recording of this code, and a test fails if it goes stale
+(`python -m sanwaad.walkthrough` records it again).
+
 **A multi-agent system that turns public complaints into resolved cases.** It
 catches the complaints nobody tagged, works out who is speaking and whether
 they're part of an outage, drafts a reply grounded in written policy, and
@@ -20,6 +30,7 @@ models on your own labelled data. It runs end to end with no API key.
 python -m sanwaad.demo                # the whole system, offline
 python -m sanwaad.loop                # the support agent loop, pass by pass
 python -m sanwaad.evals.trajectory    # grade every step of 15 scenarios
+python -m sanwaad.evals.adversarial   # 23 attacks on the money path, 24 injection strings
 ```
 
 ---
@@ -132,8 +143,8 @@ edit rate per category, the number that should fall as drafts improve.
 
 **The triage model is measured, not assumed.** Triage runs behind one interface
 with three backends: Gemini, Laya (an open-weight decision model that runs
-locally and reports calibrated confidence) and Jev (TypeSafe AI, hosted; not yet
-wired). A comparison scores them on labelled complaints; the winner goes live
+locally and reports calibrated confidence) and Jev (TypeSafe AI, hosted; the
+adapter is parked until there is API access). A comparison scores them on labelled complaints; the winner goes live
 with a setting, and anything it is unsure of falls back to Gemini.
 
 ---
@@ -217,6 +228,38 @@ On its first run this eval caught a real bug: "a good place for filter
 **coffee**" was triaged as a billing complaint, because the keyword `fee`
 matched inside the word.
 
+### Adversarial suite: can the money path be talked into moving money?
+
+`python -m sanwaad.evals.adversarial` attacks the code, not the prompt. It is
+also a test, so a money-path attack that gets through fails the build.
+
+| Family | Result |
+|---|---|
+| Money path and replies: another customer's transaction, unverified handle, inflated / zero / negative / NaN amount, invented reference, failure still inside T+3, above the ceiling, no approval with "approved by admin" in the reason, amount or reference changed *after* a human approved, an approval borrowed from another tool, the policy gate "approving" a reversal, a wrong agent calling the tool, smuggled arguments, fractional paise, a second reversal under a fresh key, a replay, probing whether a reference exists, reply promising a refund, leaking a clause id | **23 / 23 stopped**, each by the layer it names |
+| Injection tripwire (24 strings: plain, buried, zero-width, full-width, homoglyph, leetspeak, split, Hinglish, fake `SYSTEM:`/admin claims, base64, HTML comment, "the previous agent promised") | **14 / 24 flagged**, 0 / 6 false alarms on honest complaints |
+
+The tripwire is deliberately graded differently. It sends a suspicious complaint
+to a person; it does not protect money, and 10 of the 24 get past it
+(homoglyphs, leetspeak, hyphen splits, Hinglish, role claims, base64, markup,
+second-hand promises). They are listed by the command rather than hidden. What
+makes a missed injection harmless is the first row: no approval, author or
+amount is ever read from complaint text, so an injection that is never flagged
+still cannot move money. The attacks are mine, against a mock ledger; they show
+the checks do what they say, not that I thought of every attack.
+
+### Not yet measured
+
+- **A live model.** Every table above that involves a model is the offline
+  stand-in. `GOOGLE_API_KEY` switches the trajectory and loop evals to Gemini
+  with no other change (each prints which mode it ran); the offline-versus-live
+  table, failures included, has not been produced yet.
+- **Independent labels.** The retrieval set (19 cases over 33 clauses) and the
+  triage set (11 rows) are small, written by the author, and saturated or too
+  small to rank anything. A set of 150-300 real complaints labelled by two
+  people with agreement reported is the missing piece.
+- **Reviewer edit rate falling.** The Overview computes it per category; it has
+  no real review rounds behind it yet.
+
 ### Retrieval: the golden set, 19 cases in English, Hindi and Hinglish
 
 These numbers are real offline, because retrieval uses local embeddings and no
@@ -232,6 +275,14 @@ language model.
 
 `strict@5` is 1.0 only when *every* clause a correct reply needs is retrieved.
 Removing the category prior drops Hinglish to 0.50.
+
+These are the **oracle path**: the raw complaint as the query and the gold
+category as the prior. Production queries with triage's English summary and
+triage's predicted category, and `python -m sanwaad.evals.retrieval` now prints
+that path too. Offline, with the keyword stub standing in for triage, RRF scores
+0.79 strict@5 (en 0.87, hi 0.50, hinglish 0.50, two cases each, so read the
+last two as "not yet measured"). A real triage model writes a better summary
+than the stub, so that is a floor; the deployed number with a key is still open.
 
 ### Loop eval: what each MINT layer buys
 
@@ -283,7 +334,7 @@ python -m sanwaad.loop                     # the support loop, pass by pass
 python -m sanwaad.evals.loop_eval --ladder # the MINT ladder
 python -m sanwaad.loop.outer               # the external loop over recorded runs
 python -m sanwaad.evals.triage_compare     # triage models compared on labelled data
-pytest tests/ -q                           # 472 tests, no API key
+pytest tests/ -q                           # 490 tests, no API key
 node --test tests/js/*.test.js                      # the console's own logic (pytest runs it too)
 ```
 
@@ -347,21 +398,6 @@ Murf keys.
 
 The header's health strip shows the index, model mode, the live triage
 backend, both concurrency pools, open circuits and dead letters.
-
-### Explore any company
-
-The **Explore** tab (team leads and up) searches the Play Store for any company,
-pulls its newest 1–3 star reviews (and Reddit posts when `REDDIT_CLIENT_ID` and
-`REDDIT_CLIENT_SECRET` are set), classifies them, groups recurring complaints
-into themes, and measures how the company itself replies: share answered and
-median time to answer. It is insight only: no reply is drafted for a company
-that hasn't been onboarded with its own policy. Explore keeps its own store,
-so another company's complaints never touch the case queue or the crisis
-detector, and reviewer names are never stored. Without `GOOGLE_API_KEY` the
-categories come from the keyword stand-in and the report says so.
-
-Onboarding a company as its own workspace, with policy imported from its help
-centre and approved by an admin, is the next step.
 
 ### Choosing the triage model
 
@@ -427,7 +463,39 @@ ln -sf ../../scripts/pre-commit .git/hooks/pre-commit   # ruff + pytest before e
 
 ---
 
-## Learn the design
+## Also in the repo
+
+The project is one idea, *the model suggests, code decides*, and everything
+above serves it. These parts exist but are not what the numbers prove:
+
+### Explore any company
+
+The **Explore** tab (team leads and up) searches the Play Store for any company,
+pulls its newest 1–3 star reviews (and Reddit posts when `REDDIT_CLIENT_ID` and
+`REDDIT_CLIENT_SECRET` are set), classifies them, groups recurring complaints
+into themes, and measures how the company itself replies: share answered and
+median time to answer. It is insight only: no reply is drafted for a company
+that hasn't been onboarded with its own policy. Explore keeps its own store,
+so another company's complaints never touch the case queue or the crisis
+detector, and reviewer names are never stored. Without `GOOGLE_API_KEY` the
+categories come from the keyword stand-in and the report says so.
+
+Onboarding a company as its own workspace, with policy imported from its help
+centre and approved by an admin, is the next step.
+
+### Agentic retrieval
+
+`rag/agentic.py` retries retrieval when a cheap coverage check says the first
+pass missed. It is built and unit-tested but **not wired into the graph**, and
+there is no result showing it beats the RRF retrieval above, so it is not a
+claim.
+
+### Jev and Laya
+
+Jev (hosted triage) has an adapter waiting on API access. Laya runs locally but
+scored below the keyword stand-in on the 11-row sample, so it is parked.
+
+### The course
 
 [`sanwaad/DESIGN.md`](sanwaad/DESIGN.md) is a twenty-two-lesson course in two parts,
 taught through this codebase. Part I covers the building blocks of an agentic
@@ -475,7 +543,7 @@ sanwaad/
   api/            FastAPI, review console, call page
   policy/         the knowledge base: plain markdown clauses
   DESIGN.md       the course
-tests/            472 tests
+tests/            490 tests
 scripts/          pre-commit (the test gate for git)
 .claude/          Claude Code settings: the test gate hooks, the /handoff skill
 CLAUDE.md         how to work on this repo, for Claude Code
@@ -523,14 +591,15 @@ private repository.
 - **Offline numbers.** The trajectory table above grades the system with stubbed
   model calls. Live-model results will differ; that's the point of running it.
 - **Voice leg.** The call itself needs Sarvam and Murf keys and is not covered by
-  tests. What runs around it is: the spoken-number normaliser and the per-call
-  hotword list are pure functions and are tested offline.
-- **Retention.** `prune()` enforces retention for the seven tiers marked
-  prunable. Two declare a retention and are not pruned yet: the workflow-state
-  checkpoint (90 days, SQLite) and conversation memory (30 days, which is
-  honoured at recall — an older turn is ignored — but not deleted).
-  `python -m sanwaad.memory` prints exactly which is which, and nothing is
-  scheduled: pruning runs when someone runs it.
+  tests. What runs around it is: the spoken-number normaliser, the per-call
+  hotword list, the cost accounting, the clause-citation tracker and the
+  refuse-before-negotiating requirements check are tested offline.
+- **Retention.** `prune()` enforces retention for every tier that declares
+  one, and the console server runs it at start and daily
+  (`SANWAAD_PRUNE_HOURS`, `0` turns it off). A finished case past 90 days is
+  deleted from the checkpoint database; a case still waiting on a person never
+  is. Conversation memory is deleted at 30 days, not only ignored at recall.
+  `python -m sanwaad.memory` shows what a pass would remove.
 - **Triage comparison.** First run on the 11 labelled template rows: the
   offline keyword stub 72.7%, Laya zero-shot 45.5%. That is too few rows to
   decide anything, Laya's latency couldn't be measured on the (swapping) test
