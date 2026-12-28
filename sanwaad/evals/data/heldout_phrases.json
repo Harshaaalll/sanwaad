@@ -1,0 +1,306 @@
+[
+{"key":"RFD-01","category":"refund","clause":"RFD-01","phrases":{
+"en":[
+"Tried paying my electrician this morning, it showed a red cross but ₹{amt} is already gone from my balance. When will it come back?",
+"yesterday nite petrol pump payment got declined and still my ₹{amt} is stuck somewhere, pls check",
+"Just 2 hours back a payment to my sister bounced. She got nothing, I am short by ₹{amt}. Do I wait or do something?",
+"Transaction unsuccesful at the chemist day before yesterday, had to pay cash. The ₹{amt} hasn't returned to me yet.",
+"Auto driver never got my money today, screen said failed, yet balance is less by ₹{amt}. Anyone else had this?"],
+"hinglish":[
+"aaj subah kirane wale ko pay kiya, fail dikha raha hai par ₹{amt} kat gaye. kab tak wapis aayenge bhai?",
+"Kal raat ka transaction atak ke fail ho gya, dost ko kuch nahi mila aur mere ₹{amt} bhi gayab",
+"abhi ek ghanta pehle recharge try kiya tha, payment failed bola lekin paisa to nikal gaya mera... lautega na?",
+"Parso doodhwale ko bheje the ₹{amt}, usko pahunche hi nahi, failed likha hai. Abhi tak mere wallet me nahi aaye",
+"yaar kal shaam bijli bill bharte time error aa gaya or ₹{amt} minus ho gye, wapsi ka kya scene hai"],
+"hi":[
+"आज दोपहर सब्ज़ी वाले को भुगतान किया, फेल हो गया, मगर ₹{amt} कट चुके हैं। पैसा कब लौटेगा?",
+"कल शाम भाई को पैसे भेजे थे, लेनदेन असफल दिखा रहा है और रकम मेरे पास भी नहीं है",
+"परसों मेट्रो कार्ड रिचार्ज करते वक्त पेमेंट फेल हुआ था। ₹{amt} अब तक वापस नही आए, थोड़ा देख लीजिए",
+"अभी आधे घंटे पहले दवाई की दुकान पर पेमेंट अटक कर फेल हो गया। दुकानदार को मिला नहीं, मेरे ₹{amt} चले गए!",
+"बेटी की फीस कल भरी थी, स्कूल बोल रहा है नहीं आई, ऐप में भी फेल लिखा है। पैसे अपने आप आ जाएंगे क्या?"]}},
+{"key":"RFD-02","category":"refund","clause":"RFD-02","phrases":{
+"en":[
+"It's been 9 days since my payment to the dentist failed and ₹{amt} is still missing. How much longer??",
+"Two weeks. TWO WEEKS. Failed transfer, money deducted, nothing credited back to me",
+"My rent transaction failed on the 1st, today is the 13th, and I'm still waiting to see that ₹{amt} again. Had to borrow from a friend.",
+"Was told to wait few days for my failed payment of ₹{amt}. I waited 8 days alredy, balance is same as before, zero returned",
+"failed UPI at a dhaba last month, almost 25 days over now. Where is my ₹{amt} sitting?"],
+"hinglish":[
+"10 din ho gaye payment fail hue, ₹{amt} ka koi ata pata nahi",
+"pichle mahine train ticket ka payment fail hua tha, 20 din se roz balance check kar raha hu, paisa nahi aya",
+"Bhai hafte bhar se zyada ho gaya, 8 din! Fail transaction ke ₹{amt} abhi tak dabaa ke baithe ho",
+"mummy ko paise bheje the, fail ho gaya, aaj 6th din hai. na unko mile na mujhe wapas. aur kitna intezar karu",
+"do hafte pehle gas booking ka paisa kata tha aur booking fail. ₹{amt} wapsi ke naam pe sirf 'thoda ruk jaiye' sun raha hoon"],
+"hi":[
+"बारह दिन बीत गए, असफल पेमेंट के ₹{amt} आज तक नहीं लौटे",
+"पिछले महीने की 3 तारीख को पेमेंट फेल हुआ था और आज 24 हो गई। मेरा पैसा आखिर है कहाँ?",
+"मैं पेंशन पर गुज़ारा करता हूँ। 7 दिन पहले फेल हुए लेनदेन के ₹{amt} अभी तक खाते में नहीं दिखे, कृपया मदद करें",
+"दो हफ़्ते से चक्कर काट रही हूँ, पेमेंट हुआ भी नहीं और पैसे भी नहीं मिले वापस",
+"होटल वाले को ₹{amt} गए ही नहीं, फेल था, फिर भी दस दिन से मेरी रकम लटकी पड़ी है। हद है"]}},
+{"key":"RFD-04","category":"refund","clause":"RFD-04","phrases":{
+"en":[
+"Paid ₹{amt} to an insta boutique through NimbusPay, she confirmed receiving it and now has blocked me. No kurti, no reply.",
+"Furniture shop took my advance of ₹{amt} three weeks ago, says 'yes sir got the money' but the table never came. Can you people get it back?",
+"Ordered a cake for my son's birthday, bakery received the payment, cake never arived. Want my money back",
+"The seller's side shows paid. My side shows paid. Parcel? Nowhere. How do I recover ₹{amt}?",
+"Booked a cab driver for airport drop and paid upfront, payment went fine, guy simply didn't turn up. Please help me get a refund"],
+"hinglish":[
+"online shoe wale ko ₹{amt} mil gaye, khud maan raha hai, lekin joote aaj tak nahi bheje",
+"Tiffin service ko poore mahine ka advance diya, payment successful, aur ek din bhi khana nahi aaya. Paise wapas dilwao",
+"mobile cover mangwaya tha, dukandar bolta hai payment aa gya but parcel bheja hi nahi. ab phone bhi nahi uthata",
+"Coaching wale ne ₹{amt} le liye aur class shuru hi nahi ki, centre pe tala laga hai. refund kaise milega nimbuspay se?",
+"plumber ko advace bheja tha, usko mil bhi gaya, banda kaam karne aaya hi nahi 😡 mera paisa wapis chahiye"],
+"hi":[
+"दुकानदार को ₹{amt} मिल चुके हैं पर सामान अब तक घर नहीं पहुँचा, पैसे वापस करवाइए",
+"साड़ी ऑनलाइन मंगवाई थी, बेचने वाली ने रकम मिलने की बात मानी और फिर गायब हो गई",
+"टेंट वाले को शादी के लिए एडवांस भेजा, पेमेंट सफल रहा, उस दिन न टेंट आया न आदमी। मेरे ₹{amt} कैसे मिलेंगे?",
+"किताबों का ऑर्डर दिया था। पैसा विक्रेता के पास पहुँच गया, किताबें नहीं आईं। अब मैं क्या करूँ",
+"फ्रिज ठीक करने वाले ने ₹{amt} पहले ही ले लिए और अब आने का नाम नहीं लेता। रिफंड दिलवा दो भाई"]}},
+{"key":"RFD-06","category":"refund","clause":"RFD-06","phrases":{
+"en":[
+"One pizza, two payments of ₹{amt}. I am not that hungry guys, return one",
+"Same grocery order got charged twice, both entries are one minute apart. Please send back the extra ₹{amt}",
+"I pressed pay only once for my movie ticket but ₹{amt} went 2 times!!",
+"why has my single medicine order cut money double? chemist says he sees only one bill",
+"Checked my history and the same order number is there twice with ₹{amt} against each. One of these needs to come back to me."],
+"hinglish":[
+"ek hi order tha biryani ka, paise do baar kat gaye ₹{amt} ₹{amt}",
+"Bhaiya double payment ho gaya same bill ka, ek wala lauta do please",
+"maine ek dafa scan kiya dukaan pe, message do aaye aur dono me ₹{amt} kata. ye kya mazak hai",
+"Ticket ek book ki, paisa 2 ticket ka gaya. order id same hai dono me, extra wala wapas karo",
+"jeans ka order ek, debit do. ₹{amt} faltu me chala gya mera, jaldi dekho isko"],
+"hi":[
+"एक ही ऑर्डर के लिए दो बार ₹{amt} कट गए, एक बार का लौटा दीजिए",
+"मैंने चाय-नाश्ते का बिल एक बार चुकाया, खाते से रकम दोहरी निकल गई",
+"जूते एक जोड़ी लिए, पैसे दो जोड़ी के गए! एक ही ऑर्डर नंबर पर दो-दो एंट्री दिख रही है",
+"राशन के उसी बिल का भुगतान दुबारा कैसे हो गया? मेरे ₹{amt} ज़्यादा चले गए हैं",
+"डबल पैसा कट गया भाई, सामान तो एक ही मंगाया था। फालतू वाले ₹{amt} वापस चाहिए"]}},
+{"key":"BIL-01","category":"billing","clause":"BIL-01","phrases":{
+"en":[
+"Moved my wallet money to my SBI account and you cut ₹{amt} as fee. Since when is this paid?",
+"How much do you guys charge for sending wallet balance to bank? Can't find it anywhere",
+"Is there some monthly limit after which withdrawing to my own bank account costs extra? First transfer was free, this one wasn't",
+"Paying ₹{amt} just to shift MY money from wallet to MY bank is daylight robbery lol",
+"plz explain the bank transfer charges, i send wallet amount to hdfc every week and lately fee is geting added"],
+"hinglish":[
+"wallet se bank me paisa dalne ka bhi charge lagta hai kya ab? ₹{amt} kaat liye",
+"Apne hi khate me paise bheje NimbusPay se aur fees le li, ye galat baat hai",
+"bhai koi batayega bank transfer pe kitna % lete hain ye log? wallet khali karna hai mujhe",
+"pehle to wallet to bank free tha na? is baar ₹{amt} charge kyu laga",
+"Mahine me kitna tak bank me free bhej sakte hai wallet se, uske baad kitni fees h? clear batao"],
+"hi":[
+"वॉलेट का पैसा बैंक में डालने पर ₹{amt} शुल्क क्यों लिया गया?",
+"अपने ही बैंक खाते में रकम भेजने के लिए फीस देनी पड़ेगी, यह कहाँ का न्याय है",
+"वॉलेट से बैंक ट्रांसफर पर कितना चार्ज लगता है, कोई साफ़-साफ़ बता दे",
+"पिछले हफ्ते बैंक में भेजा तो मुफ़्त था, आज उसी काम के ₹{amt} लग गए। नियम बदल गया क्या?",
+"दुकान की कमाई रोज़ वॉलेट से बैंक में डालता हूँ, हर बार थोड़ी फीस कट जाती है। कितने तक फ्री है?"]}},
+{"key":"BIL-02","category":"billing","clause":"BIL-02","phrases":{
+"en":[
+"Woke up to ₹{amt} less in my wallet. I didn't buy anything. What is this for?",
+"There's an entry of ₹{amt} in my history with no name, no detail, nothing. Can someone tell me what I paid for?",
+"small small amounts are vanishing from my balance and nobody can say why",
+"What's this mystery charge of ₹{amt} on Sunday? I had not even opened the app that day",
+"Kindly check, some amount is deducted and I dont recognise it at all. Not a purchase, not a transfer, just 'debit'."],
+"hinglish":[
+"ye ₹{amt} kis cheez ke kaate hain? maine to kuch kharida hi nahi",
+"balance achanak kam ho gaya mera, history me bas debit likha hai, wajah koi nahi",
+"Bhai mere wallet se ₹{amt} kaha gaye? Na recharge kiya na shopping, samajh hi nahi aa raha",
+"kuch bhi kaat lete ho bina bataye... ₹{amt} ka hisab do mujhe",
+"Kal tak pure paise the, aaj dekha to kam hain. konsa charge lagaya hai pata hi nai chal rha"],
+"hi":[
+"मेरे वॉलेट से ₹{amt} किस बात के कटे? मैंने कोई खर्च नहीं किया",
+"हिसाब में एक ऐसी कटौती दिख रही है जिसका मुझे कुछ पता नहीं। ज़रा बताइए यह क्या है",
+"बिना बताए ₹{amt} उड़ा लिए, न कोई नाम लिखा है न कारण",
+"रात को बैलेंस ठीक था, सुबह कम मिला। किसने काटा, क्यों काटा, कुछ समझ नहीं आ रहा",
+"ये अनजान सा ₹{amt} का चार्ज क्या है भाई? पूरा ब्यौरा चाहिए मुझे"]}},
+{"key":"BIL-04","category":"billing","clause":"BIL-04","phrases":{
+"en":[
+"I stopped using that music app ages ago but ₹{amt} still goes every month by autopay. How to turn this off?",
+"Where in NimbusPay do I cancel a subscription? Been hunting through settings for 20 mins",
+"Gym membership is over, yet the auto payment took ₹{amt} again on the 5th. Make it stop",
+"I signed up for a 1 rupee trial of some OTT and now it pulls ₹{amt} monthly on its own. want to end this mandate",
+"Cancelled my newspaper subscripton with them directly, but the recurring payment is still active in my wallet and money went again today"],
+"hinglish":[
+"OTT ka autopay band kaise karu? har mahine ₹{amt} chala jata hai, dekhta bhi nahi main",
+"Subscription cancel kar diya tha phir bhi is mahine paise kat gaye apne aap",
+"free trial ke chakkar me autopay on ho gaya, ab ₹{amt} har month ud rahe hain. hatao isko",
+"bhai mandate delete karne ka option kidhar hai app me, mil hi nhi raha",
+"Beti ka learning app kab ka chhod diya, lekin auto debit abhi bhi chalu hai, 1 tareekh ko fir ₹{amt} gaye"],
+"hi":[
+"हर महीने अपने आप ₹{amt} कट जाते हैं उस गाने वाले ऐप के लिए, ऑटोपे कैसे बंद करूँ?",
+"सब्सक्रिप्शन तो मैं पिछले महीने ही रद्द कर चुकी थी, इस बार फिर पैसे क्यों गए",
+"ऑटो डेबिट हटाने का बटन ऐप में कहाँ छुपा रखा है?",
+"पापा के फ़ोन में गलती से किसी गेम का मासिक प्लान चालू हो गया, हर 10 तारीख को ₹{amt} जा रहे हैं। इसे रुकवाना है",
+"जिम छोड़े तीन महीने हो गए और ऑटोपे अब भी ₹{amt} खींच रहा है, बंद करो इसे"]}},
+{"key":"BIL-05","category":"billing","clause":"BIL-05","phrases":{
+"en":[
+"My CA is asking for the GST bill for the fees you charged. Where do I download it?",
+"Can u mail me a tax invoice with GSTIN for last month's charges? Need it for office reimbursement",
+"Need GST invoice urgently, filing is due on 20th",
+"I run a small shop and want to claim input credit on NimbusPay charges. How to get proper GST invoice from you?",
+"looked everywhere in the app for gst invioce of ₹{amt} charge, no luck. which menu is it in?"],
+"hinglish":[
+"GST wala bill chahiye tha, kahan se niklega?",
+"mere accountant ko charges ka GST invoice dena hai, email kar doge kya",
+"Bhai company me reimbursement ke liye GST invoice maang rahe hain ₹{amt} wale charge ka, app me kidhar milta h",
+"invoice download karna hai jisme gst number ho, normal receipt nahi chalegi",
+"Teen din se dhund raha hu GST ka pakka bill, return bharna hai yaar help karo"],
+"hi":[
+"जीएसटी इनवॉइस कहाँ से डाउनलोड होगा?",
+"मेरे सीए साहब को शुल्क का जीएसटी बिल चाहिए, कृपया बताएं कैसे मिलेगा",
+"दुकान का रिटर्न भरना है, आपके काटे हुए चार्ज का पक्का जीएसटी बिल भेज दीजिए",
+"₹{amt} के चार्ज पर टैक्स वाला बिल चाहिए जिसमें जीएसटी नंबर लिखा हो। साधारण रसीद दफ़्तर वाले नहीं मान रहे",
+"क्या जीएसटी का बिल ईमेल पर मिल सकता है? ऐप में मुझे तो दिखा नहीं"]}},
+{"key":"KYC-01","category":"account_access","clause":"KYC-01","phrases":{
+"en":[
+"My wallet is frozen since morning and nobody will tell me why. ₹{amt} is lying inside.",
+"Account blocked. No sms, no email, no explanation. What did I even do?",
+"Opened the app at the billing counter and it says my acount is locked. So embarrassing. At least give a reason!",
+"Support keeps saying 'it is blocked from backend' but can't say what for. I need my ₹{amt} for hospital",
+"You can't just freeze a person's wallet and go silent. Which rule did I break, tell me clearly"],
+"hinglish":[
+"mera wallet freeze kar diya bina kuch bataye, ₹{amt} fase hue hain",
+"Account block kyu hai mera?? koi reason to do yaar",
+"subah se app khol raha hu, likha aata hai account band hai. kis wajah se, ye koi nahi batata",
+"Bhai maine aisa kya kar diya jo khata hi lock kar diya, na message aaya na call",
+"3 baar pucha customer care se ki wallet kyun frozen hai, har baar bolte hain 'pata nahi sir'. salary ke ₹{amt} andar hain"],
+"hi":[
+"मेरा वॉलेट बंद कर दिया गया है और वजह कोई नहीं बता रहा",
+"खाता फ्रीज़ क्यों किया? घर का किराया देना है, ₹{amt} अंदर अटके हैं",
+"न कोई सूचना, न कोई कारण, सीधा अकाउंट ब्लॉक। ऐसा कौन करता है",
+"आज अचानक देखा कि मेरा खाता लॉक है। मुझसे क्या गलती हुई, यही बता दो",
+"कस्टमर केयर वाले कहते हैं खाता ऊपर से रोका गया है। ऊपर से किसने और क्यों? जवाब चाहिए मुझे"]}},
+{"key":"KYC-02","category":"account_access","clause":"KYC-02","phrases":{
+"en":[
+"Your app wants me to do KYC again but the Aadhaar step keeps spinning forever. Now I can't use my wallet",
+"re-KYC pending since a week, video call slot never opens. Is my ₹{amt} safe??",
+"Did my KYC in 2023, now it says expired and wallet is locked untill I redo it. How do I finish this?",
+"Uploaded my PAN three times for the KYC update, still showing incomplete and payments are not allowed",
+"My father's wallet stopped because his KYC renewal is half done. He is 71, is there an easy way to complete it?"],
+"hinglish":[
+"KYC dobara karne ko bol raha hai aur beech me hi atak jata hai, wallet use nahi ho raha",
+"re-kyc adhura pada hai mera, video call wala connect hi nahi hota. ₹{amt} doob to nahi gaye?",
+"Aadhaar daal diya, selfie de di, phir bhi KYC pending dikha raha. account kab khulega",
+"bhai kyc update nahi hua to wallet band kar diya, ab update kaise karu step batao",
+"Address change hua tha isliye KYC wapas mangi, teen din se 'under process' pe latka hua hai aur paise nikal nahi pa rahi"],
+"hi":[
+"केवाईसी दोबारा माँग रहे हैं, आधार डालते ही ऐप अटक जाता है और वॉलेट भी नहीं चल रहा",
+"मेरी केवाईसी अधूरी रह गई थी, इसलिए खाता रुका है। इसे पूरा कैसे करूँ?",
+"वीडियो केवाईसी के लिए घंटा भर बैठी रही, कोई जुड़ा ही नहीं। मेरे ₹{amt} सुरक्षित तो हैं ना?",
+"केवाईसी की तारीख निकल गई, अब पैसे भेजने नहीं दे रहा। नया केवाईसी हर बार फेल बता रहा है",
+"माँ का वॉलेट केवाईसी नवीनीकरण के चक्कर में बंद पड़ा है, चार बार कोशिश कर ली"]}},
+{"key":"KYC-03","category":"account_access","clause":"KYC-03","phrases":{
+"en":[
+"Was paying all my wedding vendors today, around 15 payments, and suddenly the wallet got held. Guests are waiting, please open it",
+"I sent money to 20 workers one after another for Diwali bonus and now can't send anything. How long will this last?",
+"Did a lot of transactions since morning for shop stock and you people put my account on pause",
+"Split a trip bill with whole gang, like 12 transfers in one hour, after that app says activity limited. When does it get normal?",
+"ok so making too many payements in one day is a crime? wallet got restricted right after my 18th one"],
+"hinglish":[
+"aaj labour ko ek ek karke 25 payment kiye, uske baad wallet hold pe chala gaya",
+"Shaadi ki shopping me din bhar scan pe scan kiya, ab bol raha hai account hold hai. kab khulega?",
+"bahut saare transaction kar diye kya aaj maine? achanak rok lag gayi payment pe",
+"Ek din me 16 logo ko paise bheje society ke kaam ke liye, bas phir account ruk gya. kitne ghante lagenge theek hone me",
+"mandi me subah se lagatar payment kar raha tha, 14ve ke baad wallet ne kaam karna band kar diya, hold likha aa rha hai"],
+"hi":[
+"आज एक ही दिन में बीस लोगों को पैसे भेजे तो मेरा वॉलेट रोक दिया गया, कब चालू होगा?",
+"मेले में सुबह से दर्जनों भुगतान किए, शाम होते-होते खाता होल्ड पर चला गया",
+"मज़दूरों की दिहाड़ी बाँट रहा था, लगातार पंद्रह पेमेंट के बाद खाते पर रोक लग गई। बाकी लोग इंतज़ार में खड़े हैं",
+"क्या दिन में ज़्यादा लेनदेन करना मना है? आज कई पेमेंट किए और उसके तुरंत बाद वॉलेट होल्ड हो गया",
+"पूजा के चंदे का हिसाब चुकाने में आज ढेर सारे ट्रांसफर हुए, अब ऐप कहता है खाता अस्थायी रूप से रुका है"]}},
+{"key":"KYC-05","category":"data_privacy","clause":"KYC-05","phrases":{
+"en":[
+"Got a call from someone saying he's from NimbusPay, wanted the OTP that came on my phone. Is he your guy?",
+"A lady told me to install AnyDesk so she could 'fix' my wallet. I cut the call. Please look into this",
+"Beware!! Person claiming to be NimbusPay officer asked my mother for her UPI PIN",
+"Why would your team need my CVV? got a whatsapp msg with your logo asking for the 3 digits on back of card",
+"I read out the otp to a man who said he is from your verification dept, now I'm scared. what should I do"],
+"hinglish":[
+"abhi kisi ka phone aaya NimbusPay ke naam se, OTP maang raha tha. fraud hai na ye?",
+"Ek banda bola screen share karo tabhi wallet theek hoga, maine mana kar diya. dhyan rakhna sab log",
+"papa se kisi ne pin pooch liya phone pe, bola nimbuspay se bol raha hu 😰",
+"Telegram pe aapke naam ka account hai jo card ka CVV mang raha hai, asli hai ya nakli?",
+"wo bola sir cashback ke liye otp batao, maine bata diya galti se. ab kya karu jaldi bolo"],
+"hi":[
+"आपकी कंपनी का नाम लेकर किसी ने फ़ोन किया और ओटीपी माँगा, क्या यह ठगी है?",
+"एक आदमी मेरी दादी से वॉलेट का पिन पूछ रहा था, कह रहा था निंबसपे से बोल रहा हूँ",
+"मुझे स्क्रीन शेयर करने वाला ऐप डालने को कहा गया, बोले खाता जाँचना है। मुझे शक हुआ तो फ़ोन काट दिया",
+"क्या आपके कर्मचारी कार्ड के पीछे वाला सीवीवी नंबर माँगते हैं? अभी-अभी ऐसा मैसेज मिला है",
+"इनाम का लालच देकर ओटीपी ले लिया उसने, खुद को आपका अधिकारी बता रहा था। कृपया तुरंत कुछ करें"]}},
+{"key":"OUTAGE","category":"service_outage","clause":"","phrases":{
+"en":[
+"Is NimbusPay down right now? App not loading for me or anyone in my office",
+"server error server error server error. standing at the toll like a fool",
+"App keeps crashing on the home screen since 10 min, tried reinstall also. Is it same for everybody?",
+"Whole market is stuck, no shop here is able to scan with NimbusPay at the moment. What happened to your servers",
+"Nimbus is ded again 💀 just a blank white page, anyone else?"],
+"hinglish":[
+"app khul hi nahi raha kisi ka bhi, server baith gaya kya?",
+"NimbusPay down hai kya abhi? ghum raha hai bas gol gol",
+"Is waqt poori dukaan me kisi ka nimbuspay nahi chal raha, 'something went wrong' aa raha hai sabko",
+"yaar line me khada hu aur app load nahi ho rahi, net to ekdum sahi chal raha hai. server thik karo jaldi",
+"fir se thapp! aadhe ghante se login page hi nahi aa rha, sab dost bhi yahi bol rahe"],
+"hi":[
+"ऐप अभी चल ही नहीं रहा, सर्वर ठप है क्या?",
+"मोहल्ले में किसी का भी निंबसपे इस समय नहीं खुल रहा, सबको एरर आ रहा है",
+"बीस मिनट से सिर्फ़ गोला घूम रहा है, इंटरनेट बिल्कुल ठीक है। क्या बाकी लोगों का भी यही हाल है?",
+"सर्वर डाउन, फिर से! टिकट की लाइन में खड़े-खड़े पसीना आ गया",
+"ऐप खोलते ही सफ़ेद स्क्रीन आकर बंद हो जाता है, आज सबके साथ हो रहा है। कब तक ठीक होगा?"]}},
+{"key":"AGENT","category":"agent_behaviour","clause":"","phrases":{
+"en":[
+"Your support guy laughed at me and said 'learn to use a phone, uncle'. Is this how you train them?",
+"The executive on chat was so rude, told me to stop wasting her time and closed the chat",
+"Never been spoken to like this. The person on your helpline shouted at my wife and banged the phone down",
+"Teach some manners to your customer care staff yaar, very arogant tone from start to end",
+"I asked one simple question and the agent goes 'are you deaf?'. Disgusting behavior"],
+"hinglish":[
+"customer care wale ne gaali di mujhe, seriously? aise logon ko kaam pe rakhte ho",
+"Itni badtameezi se baat ki aapki support wali ne, phone hi patak diya",
+"bhai tameez sikhao apne staff ko, 'tu tadak' karke baat kar raha tha mere papa se",
+"Helpline pe banda bola 'jo karna hai kar lo, mujhe fark nahi padta'. ye tarika hai baat karne ka?",
+"chat pe agent mazaak uda raha tha meri english ka, bohot bura laga"],
+"hi":[
+"आपके कर्मचारी ने मुझसे बहुत बदतमीज़ी से बात की, चिल्लाकर फ़ोन रख दिया",
+"हेल्पलाइन वाली मैडम ने कहा 'अनपढ़ हो क्या'। ग्राहक से ऐसे बोलते हैं?",
+"मेरे बुज़ुर्ग पिता को आपके सपोर्ट वाले ने तू कहकर डाँटा, शर्म आनी चाहिए",
+"सवाल पूछने पर एजेंट हँसने लगा और मेरा मज़ाक बनाया। अपने लोगों को बोलने की तमीज़ सिखाइए",
+"इतना घमंडी स्टाफ़ पहली बार देखा, सीधे मुँह बात तक नहीं करता"]}},
+{"key":"PRAISE","category":"praise","clause":"","phrases":{
+"en":[
+"Been on NimbusPay for a year, not one problem. Love it",
+"Shoutout to Priya from support, she sorted my issue in 5 minutes and was so sweet about it 🙌",
+"Even my 65 yr old mom uses this app without calling me for help. Well done team",
+"honestly the smoothest payment app I have used, scan and done, superb work",
+"Switched from another wallet last month and I'm not going back. Fast, clean, no drama."],
+"hinglish":[
+"mast app hai bhai, ek second me payment ho jata hai",
+"NimbusPay walo dil jeet liya aapne, support ne turant madad ki. shukriya!",
+"Sabse badhiya wallet yahi laga mujhe, gaon me bhi makkhan chalta hai",
+"dosto ko bhi bol diya yahi use karo, bilkul jhanjhat nahi h isme. paisa vasool",
+"Naya design ekdum zabardast lag raha hai, aise hi kaam karte raho team 👏"],
+"hi":[
+"बहुत बढ़िया ऐप है, इस्तेमाल करना एकदम आसान",
+"सपोर्ट टीम का दिल से धन्यवाद, इतनी विनम्रता से बात की कि मन खुश हो गया",
+"मेरी छोटी सी चाय की दुकान पर निंबसपे ने काम कितना आसान कर दिया, शाबाश!",
+"दो साल से चला रहा हूँ, कभी शिकायत का मौका नहीं मिला",
+"इतना तेज़ और भरोसेमंद वॉलेट पहले नहीं देखा। पूरी टीम को बधाई"]}},
+{"key":"OFFTOPIC","category":"off_topic","clause":"","phrases":{
+"en":[
+"What a last over yesterday! Bumrah is not human",
+"Anyone knows a good dosa place near Koramangala? Craving since morning",
+"Bangalore traffic has aged me by ten years, 2 hours for 6 km",
+"Selling my old study table, good condition, pickup from Andheri. DM me",
+"finaly finished that new thriller series, ending was so dumb. what to watch next?"],
+"hinglish":[
+"aaj to barish ne poora mood bana diya, pakode ho jaye",
+"Kal ka match dekha kisi ne? kya chhakka maara yaar aakhri ball pe",
+"koi achhi gym batao Indore me, wajan badhta ja raha hai mera",
+"Monday aate hi neend itni kyu aati hai, office jane ka mann hi nahi",
+"mere kutte ne aaj phir chappal kha li 😂 teesri jodi hai is mahine ki"],
+"hi":[
+"आज मौसम बड़ा सुहाना है, चलो कहीं घूमने चलें",
+"जयपुर में सबसे अच्छी कचौड़ी कहाँ मिलती है, कोई बताएगा?",
+"कल रात वाली फ़िल्म का गाना दिमाग से निकल ही नहीं रहा",
+"बोर्ड की परीक्षा नज़दीक है और भाई साहब पतंग उड़ा रहे हैं",
+"इस बार आम का अचार माँ के हाथ जैसा बना, पड़ोसी भी माँगने आ गए"]}}
+]

@@ -29,6 +29,9 @@ def _citable(c: dict) -> dict:
 _CLAUSE_RE = re.compile(r"^##\s*\[([A-Z]{2,4}-\d{2})\]\s*(.+)$", re.MULTILINE)
 
 
+# How many clauses the customer-phrasing ranking may propose.
+EXAMPLE_RANKS = 4
+
 _ALIAS_RE = re.compile(r"^>\s*also:\s*(.+)$", re.MULTILINE)
 
 
@@ -178,14 +181,19 @@ class PolicyStore:
         boost_prefixes: tuple[str, ...] = (),
         weights: tuple[float, float] = (1.0, 1.0),
         candidates: int = 12,
+        said: Optional[str] = None,
     ) -> list[Citation]:
-        """Hybrid retrieval by Reciprocal Rank Fusion of dense + BM25.
+        """Hybrid retrieval by Reciprocal Rank Fusion of dense + BM25 + examples.
 
         Each retriever proposes its own top-`candidates` ordering and RRF
         merges the two by rank alone, so the embedding model's score scale
         stops being a tuning parameter. The category boost is applied after
         fusion, as a rank nudge rather than a score addition, for the same
         reason: it must not have to be recalibrated when a retriever changes.
+
+        The third ranking is how customers phrase it (examples.py). It reads
+        `said`, the customer's own words, because that is what the examples
+        look like; the other two read `query`, triage's summary.
         """
         from .fusion import rrf
 
@@ -197,7 +205,15 @@ class PolicyStore:
         dense_rank = list(np.argsort(-dense_scores)[:candidates])
         lex_rank = self._bm25_index().rank(query, k=candidates)
 
-        fused = rrf([dense_rank, lex_rank], weights=list(weights))
+        from .examples import nearest_clauses
+
+        position = {c["clause_id"]: i for i, c in enumerate(self.clauses)}
+        said_rank = [position[c] for c in nearest_clauses(said or query, EXAMPLE_RANKS)
+                     if c in position]
+
+        # Weighted 2: one vote as strong as the other two agreeing, so its first
+        # few land in the top five and the rest is still theirs to fill.
+        fused = rrf([dense_rank, lex_rank, said_rank], weights=[*weights, 2.0])
 
         if boost_prefixes:
             # Promote in-category clauses by a fixed fraction of one rank step,

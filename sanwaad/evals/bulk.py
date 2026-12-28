@@ -182,10 +182,10 @@ async def _pipeline(part: int, parts: int) -> dict:
 
 # --- measured ----------------------------------------------------------------
 
-def triage() -> dict:
+def triage(dataset: str = "complaints") -> dict:
     from ..graph.nodes import _offline_triage
 
-    rows, wrong, by_label, by_lang = load("complaints"), [], [], []
+    rows, wrong, by_label, by_lang = load(dataset), [], [], []
     confused = Counter()
     for r in rows:
         got = _offline_triage(r["text"])["category"]
@@ -199,17 +199,18 @@ def triage() -> dict:
                    confused=dict(confused.most_common(6)))
 
 
-def retrieval() -> dict:
+def retrieval(dataset: str = "complaints") -> dict:
     """The deployed query only: triage's summary and triage's own category."""
     from ..graph.nodes import _offline_triage
     from ..rag.store import CATEGORY_CLAUSES, get_store
 
-    rows = [r for r in load("complaints") if r["must_retrieve"]]
+    rows = [r for r in load(dataset) if r["must_retrieve"]]
     store, wrong, by_clause, by_lang = get_store(), [], [], []
     for r in rows:
         t = _offline_triage(r["text"])
         got = [c.clause_id for c in store.search_fused(
-            t["summary"], k=5, boost_prefixes=CATEGORY_CLAUSES.get(t["category"], ()))]
+            t["summary"], k=5, boost_prefixes=CATEGORY_CLAUSES.get(t["category"], ()),
+            said=r["text"])]
         ok = set(r["must_retrieve"]) <= set(got)
         by_clause.append((r["must_retrieve"][0], ok))
         by_lang.append((r["lang"], ok))
@@ -241,7 +242,10 @@ def replies() -> dict:
 
 
 SUITES = {"refunds": refunds, "tampers": lambda: asyncio.run(_tampers()), "triage": triage,
-          "retrieval": retrieval, "injections": injections, "replies": replies}
+          "retrieval": retrieval,
+          "triage-unseen": lambda: triage("heldout"),
+          "retrieval-unseen": lambda: retrieval("heldout"),
+          "injections": injections, "replies": replies}
 
 
 def main(argv: list[str] | None = None) -> int:
