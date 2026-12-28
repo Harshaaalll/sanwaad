@@ -11,6 +11,6 @@ cd "$(dirname "$0")/.."
 mkdir -p "$OUT"
 rm -rf "$OUT/sanwaad"
 git archive HEAD sanwaad ':!sanwaad/evals/data' | tar -x -C "$OUT"
-cp deploy/try/app.py deploy/try/build.py deploy/try/pyproject.toml "$OUT/"
+cp deploy/try/app.py deploy/try/build.py deploy/try/pyproject.toml deploy/try/vercel.json "$OUT/"
 cd "$OUT"
 npx --yes vercel@latest deploy --prod --yes </dev/null
