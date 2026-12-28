@@ -62,7 +62,7 @@
     if (refund) return ["no", inr(refund.amount_inr) + " refund blocked", "The payment is real, but it failed a check in code. See which one below."];
     if (r.category === "off_topic") return ["quiet", "Not about us", "Sanwaad read this as off-topic, so it wrote no reply."];
     if (r.category === "praise") return ["quiet", "Read as praise", r.reply ? "Nothing to fix." : "Nothing to fix, so it wrote no reply."];
-    return ["quiet", "No refund suggested", r.held_because ? "No matching payment to refund. A person must review the reply before it is posted." : "No matching payment to refund."];
+    return ["quiet", "No refund suggested", r.held_because ? "No refundable payment matches this post. Naming the exact amount helps. A person must review the reply before it is posted." : "No refundable payment matches this post. Naming the exact amount helps."];
   }
   const fact = (k, v) => { const li = el("li", ""); li.append(el("span", k, "dim"), el("span", v)); $("facts").append(li); };
 
