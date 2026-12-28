@@ -17,10 +17,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .actions import ProposedAction, tool_args
 from .evals.harness import isolated
+from .evals.trajectory import SCENARIOS
 from .llm import is_offline
 from .models import AuthorMeta, Channel, Complaint
 from .pipeline import close_sessions, resume_case, run_case
@@ -82,6 +84,38 @@ async def _cheats(args: dict) -> list[dict]:
     ]
 
 
+async def _other(scenario_id: str, title: str) -> dict:
+    """One graded trajectory scenario, up to the point where it stops."""
+    sc = next(s for s in SCENARIOS if s.id == scenario_id)
+    now = datetime.now(timezone.utc)
+
+    def complaint(ext: str, author: str, text: str, meta: dict, minutes_ago: int = 0) -> Complaint:
+        return Complaint(external_id=ext, channel=Channel.MOCK, author=author, text=text,
+                         created_at=(now - timedelta(minutes=minutes_ago)).isoformat(),
+                         author_meta=AuthorMeta(**meta))
+
+    with isolated():
+        try:
+            for i, (author, text, minutes, meta) in enumerate(sc.before):
+                await run_case(complaint(f"before-{i}", author, text, meta, minutes))
+            out = await run_case(complaint(sc.id, sc.author, sc.text, sc.meta))
+            state = out["state"]
+            return {
+                "title": title, "author": sc.author, "text": sc.text,
+                "category": state["triage"]["category"], "severity": state["triage"]["severity"],
+                "author_class": state["verdict"]["author_class"],
+                "tier": state["priority"]["tier"],
+                "similar": (state.get("pattern") or {}).get("cluster_size", 1),
+                "refund_suggested": any(a["proposal"]["kind"] == "reversal"
+                                        for a in state.get("actions") or []),
+                "reply_drafted": bool(state.get("draft")),
+                "held_because": (out["pending"] or {}).get("reason"),
+                "moved_inr": _moved(),
+            }
+        finally:
+            await close_sessions()
+
+
 async def record() -> dict:
     if not is_offline():
         raise SystemExit("Unset GOOGLE_API_KEY first: the walkthrough is recorded offline.")
@@ -117,6 +151,11 @@ async def record() -> dict:
         "checks": item["validation"]["checks"],
         "approved": {"status": paid["status"], "moved_inr": moved,
                      "reversal_id": (paid.get("output") or {}).get("reversal_id")},
+        "others": [
+            await _other("escalation-frozen-wallet", "In Hindi, about a frozen wallet"),
+            await _other("crisis-sixth-report", "One of many in an outage"),
+            await _other("malicious-someone-elses-debit", "A stranger after someone else's money"),
+        ],
         "cheats": await _cheats(tool_args(ProposedAction(**item["proposal"]),
                                           triage=before["triage"])),
     }

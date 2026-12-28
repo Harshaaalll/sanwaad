@@ -59,6 +59,10 @@
   #result dl { display:grid; grid-template-columns:auto 1fr; gap:2px 14px; margin:10px 0; }
   #result dd { margin:0; font-family:var(--mono); font-size:15px; overflow-wrap:anywhere; }
   mark { background:var(--marigold); color:#18202c; padding:0 3px; }
+  .case { padding:20px 0 8px; border-top:1px solid var(--line); }
+  .case h3 { font-size:17px; margin:0; }
+  .case blockquote { margin:10px 0 12px; font-size:16px; }
+  .case p { font-weight:600; }
   .end { margin-top:40px; padding-top:18px; border-top:1px solid var(--line); }
   .end a, .small a { color:var(--accent); }
 </style>
@@ -91,6 +95,9 @@
     <p class="dim small" id="score" style="margin-top:12px"></p>
   </section>
 
+  <h2 style="margin-top:48px">Three more complaints</h2>
+  <div id="others"></div>
+
   <div class="end small">
     <p><b>What is real here?</b> NimbusPay, the customer and the money are made up. The checks and refusals are not:
     they were recorded by running Sanwaad's own code, and a test fails if the code stops behaving this way.</p>
@@ -111,6 +118,20 @@
   row($("facts"), "Stopped because", C.held_because, "dim");
   $("draft").textContent = C.draft;
   $("clauses").textContent = "Policy it looked up: " + C.clauses.map(c => c.heading + " (" + c.id + ")").join(", ");
+
+  // What happened, said only from recorded fields.
+  C.others.forEach(o => {
+    const box = el("section", "", "case"), list = el("ul", "", "rows small");
+    const quote = el("blockquote", o.text);
+    quote.append(el("footer", o.author));
+    row(list, "About", o.category.replace("_", " ") + ", severity " + o.severity + " of 5", "dim");
+    if (o.similar > 1) row(list, "Pattern", o.similar + " matching reports, treated as one " + o.tier, "dim");
+    row(list, "Refund", o.refund_suggested ? "suggested" : "not suggested", "dim");
+    if (o.held_because) row(list, "Stopped because", o.held_because, "dim");
+    box.append(el("h3", o.title), quote,
+      el("p", o.held_because ? "A person must review the reply first." : o.reply_drafted ? "Reply drafted." : "No reply, no refund."), list);
+    $("others").append(box);
+  });
 
   const amount = inr(C.refund.amount_inr);
   $("refund-title").textContent = "It suggests a " + amount + " refund";
