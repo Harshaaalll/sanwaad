@@ -6,6 +6,10 @@ Project log has the same entries with the reasoning.
 ## Unreleased
 
 ### Fixed
+- The amount check could accept a refund one paisa off, because `4123.46 - 4123.45`
+  is just under `0.01` in floats. The 1,200-row refund set found it.
+- The money-promise guardrail blocks "Expect ₹320 back in your account" and
+  "Your ₹320 is coming back to you".
 - `facts_traced` no longer accepts an amount or reference just because the
   customer typed it. A value must trace to tool output, a tool-call argument,
   a sub-agent result or a memory note. Verifier feedback, which quotes the value
@@ -29,6 +33,8 @@ Project log has the same entries with the reasoning.
   and the old score blend (0.90) now beats it. The sample is small.
 
 ### Added
+- `sanwaad.evals.bulk`: every gradable part on 1,000+ synthetic rows. Money rules
+  must hold on every row; reading text is measured and its errors are printed.
 - `LICENSE` (MIT), `CONTRIBUTING.md`, issue templates.
 - A public walkthrough page (`site/`): approve one refund, then try to cheat it.
   It replays recorded runs of the real code.
