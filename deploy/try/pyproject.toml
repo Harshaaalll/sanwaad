@@ -1,0 +1,21 @@
+# Only what the public endpoint imports; the full list is ../../requirements.txt.
+[project]
+name = "sanwaad-try"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+  "fastapi==0.139.0",
+  "pydantic==2.13.4",
+  "python-dotenv==1.2.2",
+  "loguru==0.7.3",
+  "numpy==2.4.6",
+  "langgraph==1.2.11",
+  "langgraph-checkpoint-sqlite==3.1.1",
+  "fastembed==0.8.0",
+]
+
+[tool.vercel]
+entrypoint = "app:app"
+
+[tool.vercel.scripts]
+build = "python build.py"

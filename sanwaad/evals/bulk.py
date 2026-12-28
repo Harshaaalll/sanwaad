@@ -199,6 +199,21 @@ def triage(dataset: str = "complaints") -> dict:
                    confused=dict(confused.most_common(6)))
 
 
+def relevance() -> dict:
+    """Is this post about us at all? The two mistakes are not equal: an off-topic
+    post let in wastes a draft, a complaint turned away is never answered."""
+    from ..graph.nodes import _offline_triage
+
+    rows, wrong, groups = load("relevance"), [], []
+    for r in rows:
+        ok = (_offline_triage(r["text"])["category"] != "off_topic") == r["about_us"]
+        groups += [("about us" if r["about_us"] else "off-topic", ok),
+                   (f"{'about us' if r['about_us'] else 'off-topic'} {r['lang']}", ok)]
+        if not ok:
+            wrong.append([r["id"], "about us" if r["about_us"] else "off-topic"])
+    return _result(len(rows), wrong, False, by_group=_rates(groups))
+
+
 def retrieval(dataset: str = "complaints") -> dict:
     """The deployed query only: triage's summary and triage's own category."""
     from ..graph.nodes import _offline_triage
@@ -245,6 +260,7 @@ SUITES = {"refunds": refunds, "tampers": lambda: asyncio.run(_tampers()), "triag
           "retrieval": retrieval,
           "triage-unseen": lambda: triage("heldout"),
           "retrieval-unseen": lambda: retrieval("heldout"),
+          "relevance": relevance,
           "injections": injections, "replies": replies}
 
 

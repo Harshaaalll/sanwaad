@@ -72,7 +72,7 @@ jobs:
       matrix:
         run:
           - "refunds tampers triage injections replies"
-          - "retrieval"
+          - "retrieval relevance"
           - "triage-unseen retrieval-unseen"
           - "pipeline --part 1/8"
           - "pipeline --part 2/8"

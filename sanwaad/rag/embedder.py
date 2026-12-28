@@ -9,6 +9,7 @@ matters because our complaints arrive in both.
 
 from __future__ import annotations
 
+import os
 import threading
 from functools import lru_cache
 
@@ -33,7 +34,9 @@ def _get_model():
                 # us: the index and the queries are embedded by the same build.
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore", UserWarning)
-                    _model = TextEmbedding(model_name=EMBED_MODEL)
+                    # A host with no writable cache ships the files in its bundle.
+                    _model = TextEmbedding(model_name=EMBED_MODEL,
+                                           specific_model_path=os.getenv("SANWAAD_EMBED_PATH"))
     return _model
 
 

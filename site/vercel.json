@@ -1,3 +1,4 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/api/:path*", "destination": "https://sanwaad-try.vercel.app/:path*" }]
 }

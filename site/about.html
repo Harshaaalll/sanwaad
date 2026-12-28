@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Sanwaad: who built it, and why this way</title>
+<meta name="description" content="The stack, the decisions and the mistakes behind Sanwaad.">
+<meta property="og:title" content="About Sanwaad: who built it, and why this way">
+<meta property="og:description" content="The stack, the decisions and the mistakes behind Sanwaad.">
+<meta property="og:image" content="https://sanwaad.vercel.app/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header></header>
+<main>
+  <h1>Built by Harshal Bhambhani</h1>
+  <p class="dim">Sanwaad is a personal project about one question: how do you let AI help with people’s money without trusting it with their money?</p>
+  <a class="go" href="https://github.com/Harshaaalll/sanwaad">Read the code on GitHub</a>
+
+  <h2>What it is built with</h2>
+  <ul class="rows">
+    <li><span class="dim">Workflow</span><span>LangGraph, with every case saved so it can wait days for a person</span></li>
+    <li><span class="dim">AI</span><span>Gemini, with offline stand-ins so everything runs without a key</span></li>
+    <li><span class="dim">Search</span><span>Local multilingual embeddings and BM25, merged by rank</span></li>
+    <li><span class="dim">App</span><span>Python, FastAPI, SQLite, plain JavaScript</span></li>
+    <li><span class="dim">Voice</span><span>A browser call leg over WebRTC. The call itself has no automated test yet</span></li>
+    <li><span class="dim">Quality</span><span>pytest, Docker and GitHub Actions on every change</span></li>
+  </ul>
+
+  <h2>Decisions that shaped it</h2>
+  <div class="case"><h3>AI suggests, code decides</h3><p>A prompt can be argued with. So nine checks in plain code decide whether a refund is even allowed.</p></div>
+  <div class="case"><h3>An approval covers one exact refund</h3><p>It is tied to the amount and the payment. Change either one, and the approval no longer works.</p></div>
+  <div class="case"><h3>Not checked is never shown as safe</h3><p>If a check could not run, the case says so and goes to a person.</p></div>
+
+  <h2>Mistakes that testing caught</h2>
+  <div class="case"><h3>One paisa slipped through</h3><p>Some refunds one paisa off were accepted, because of how computers round decimals. A 1,200-row test found it.</p></div>
+  <div class="case"><h3>Keywords looked better than they were</h3><p>On complaints written by someone who had not seen the code, they got the topic right only 41% of the time. Matching by meaning raised that to 77%.</p></div>
+  <div class="case"><h3>Fixing that broke something else</h3><p>The new reader started taking everyday chatter for complaints. The <a href="results.html">results page</a> shows where that stands now.</p></div>
+
+  <h2>What is not proven yet</h2>
+  <p>The test complaints are made up. The published scores use no live AI model, and no real support team has used it.</p>
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

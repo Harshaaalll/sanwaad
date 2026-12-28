@@ -186,7 +186,59 @@ EXAMPLES: list[tuple[str | None, str | None, list[str]]] = [
         "aaj mausam kaisa hai",
         "koi acchi movie batao weekend ke liye",
         "आज मौसम कैसा है",
-        "कोई अच्छी फिल्म बताओ"]),
+        "कोई अच्छी फिल्म बताओ",
+        "my train is four hours late again",
+        "this traffic is unbearable, stuck near the flyover",
+        "exam results are out tomorrow, so nervous",
+        "looking for a flatmate, two bedroom near the metro",
+        "my dog has not eaten since morning, any vet around",
+        "new phone battery drains so fast",
+        "gym on the first day and I cannot move my arms",
+        "what a goal in the last minute",
+        "started learning guitar, my neighbours hate me",
+        "got the job, joining next month",
+        "power cut in our area since the afternoon",
+        "homemade biryani turned out great today",
+        "aaj office me bahut kaam tha, thak gaya",
+        "bhai ki shaadi hai, kapde kahan se lun",
+        "kal ka match dekha kya, kya khela yaar",
+        "bijli chali gayi, garmi se bura haal hai",
+        "naukri ke liye interview hai kal",
+        "chai aur pakode, baarish me aur kya chahiye",
+        "padhai me mann nahi lag raha, exam aa gaye",
+        "bachhe ka school admission kahan karaun",
+        "ट्रेन फिर से चार घंटे लेट है",
+        "कल परीक्षा है और कुछ याद नहीं हो रहा",
+        "घर पर बिरयानी बनाई, सबको पसंद आई",
+        "बिजली सुबह से नहीं आई, गर्मी बहुत है",
+        "भाई की शादी के लिए कपड़े खरीदने हैं",
+        "नौकरी के लिए इंटरव्यू की तैयारी कर रहा हूं",
+        "कल का मैच देखा क्या, मज़ा आ गया",
+        "बारिश में सड़क पर पानी भर गया",
+        # Money and complaints, but someone else's: the words are ours, the
+        # situation is not.
+        "the airline cancelled my flight and will not refund the ticket",
+        "landlord is not returning my deposit",
+        "my Instagram account got locked, how do I get it back",
+        "salary has not been credited by my company yet",
+        "courier says delivered but the parcel is not here",
+        "petrol prices went up again",
+        "the restaurant charged us for water",
+        "which bank gives the best home loan rate",
+        "gold price today is crazy",
+        "broadband customer care keeps me on hold",
+        "makan malik deposit wapas nahi kar raha",
+        "company ne salary abhi tak nahi di",
+        "flight cancel ho gayi, airline ticket ka refund nahi de rahi",
+        "insta account hack ho gaya yaar",
+        "sabzi kitni mehngi ho gayi hai",
+        "gas cylinder ka daam phir badh gaya",
+        "मकान मालिक डिपॉजिट वापस नहीं कर रहा",
+        "कंपनी ने अभी तक सैलरी नहीं दी",
+        "फ्लाइट कैंसिल हो गई, एयरलाइन टिकट का रिफंड नहीं दे रही",
+        "पेट्रोल फिर महंगा हो गया",
+        "होम लोन किस बैंक का सस्ता है",
+        "कूरियर वाला पार्सल लेकर नहीं आया"]),
 ]
 
 _AMOUNT = re.compile(r"(?:₹|\brs\.?|\binr)\s*[\d,]+(?:\.\d+)?", re.IGNORECASE)
@@ -260,12 +312,21 @@ def _get() -> _Bank:
 _KEYWORD_BONUS = 0.1
 
 
+# Below this a text resembles nothing we know, and the closest topic is an
+# accident ("why do cats stare at walls" landed on billing). Kept low on purpose:
+# an off-topic post read as a complaint wastes a draft, but a complaint read as
+# off-topic is closed unanswered. On practice posts 0.5 lost none, 0.55 did.
+_RESEMBLES_NOTHING = 0.5
+
+
 def read_category(text: str, keyword_says: str) -> str:
     """The triage category whose examples the text sits closest to."""
     scores = _get().nearest(text, _get().categories)
     # The keyword list says off_topic when it found nothing: not evidence.
     if keyword_says in scores and keyword_says != "off_topic":
         scores[keyword_says] += _KEYWORD_BONUS
+    elif max(v for k, v in scores.items() if k != "off_topic") < _RESEMBLES_NOTHING:
+        return "off_topic"
     return max(scores, key=scores.get)
 
 
