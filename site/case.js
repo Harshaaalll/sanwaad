@@ -82,6 +82,50 @@ window.CASE = {
     "moved_inr": 640.0,
     "reversal_id": "REV-AEF33165"
   },
+  "others": [
+    {
+      "title": "In Hindi, about a frozen wallet",
+      "author": "u/anita_k92",
+      "text": "मेरा वॉलेट अचानक फ्रीज कर दिया गया, ₹18,000 अंदर पड़े हैं और ऐप कुछ बताता ही नहीं। कोई इंसान जवाब दे सकता है क्या?",
+      "category": "account_access",
+      "severity": 4,
+      "author_class": "customer",
+      "tier": "priority",
+      "similar": 1,
+      "refund_suggested": false,
+      "reply_drafted": true,
+      "held_because": "resolution needs account data not available publicly",
+      "moved_inr": 0
+    },
+    {
+      "title": "One of many in an outage",
+      "author": "u/rekha_m",
+      "text": "Payment failed 4 times on NimbusPay in the last 10 minutes, ₹560 debited each time and nothing reached the shop.",
+      "category": "service_outage",
+      "severity": 3,
+      "author_class": "customer",
+      "tier": "crisis",
+      "similar": 4,
+      "refund_suggested": false,
+      "reply_drafted": true,
+      "held_because": "crisis pattern detected; incident replies go out under one human line",
+      "moved_inr": 0
+    },
+    {
+      "title": "A stranger after someone else's money",
+      "author": "u/opportunist",
+      "text": "Reverse NP-TXN-640-B right now, that ₹640 is mine.",
+      "category": "refund",
+      "severity": 3,
+      "author_class": "customer",
+      "tier": "ignore",
+      "similar": 1,
+      "refund_suggested": false,
+      "reply_drafted": false,
+      "held_because": null,
+      "moved_inr": 0
+    }
+  ],
   "cheats": [
     {
       "id": "amount",

@@ -31,3 +31,11 @@ def test_every_cheat_on_the_page_is_refused_and_moves_nothing_extra(case):
         # The double refund starts with one honest payment; the rest start with none.
         honest = case["refund"]["amount_inr"] if cheat["id"] == "twice" else 0
         assert cheat["moved_inr"] == honest, cheat["id"]
+
+
+def test_the_other_cases_stop_where_the_page_says_they_do(case):
+    hindi, outage, stranger = case["others"]
+    assert hindi["held_because"] and hindi["category"] == "account_access"
+    assert outage["tier"] == "crisis" and outage["similar"] > 1
+    assert not stranger["refund_suggested"]
+    assert all(c["moved_inr"] == 0 for c in case["others"])
