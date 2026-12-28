@@ -211,7 +211,10 @@ class ScriptedSupportPolicy:
                     "category": "refund", "severity": 3,
                     "summary": "No matching transaction found; ask the customer for the reference privately",
                 }, "nothing matches: record it rather than guess which debit they mean")
-            what = f"a {_money(amount)} transaction" if amount else "that transaction"
+            # Name only what was looked up: a reference it searched by, else the
+            # amount. Echoing the customer's other claim would be untraced.
+            what = (f"transaction {reference}" if reference
+                    else f"a {_money(amount)} transaction" if amount else "that transaction")
             ticket = f" I've opened ticket {s.ticket} to follow up." if s.ticket else ""
             return _final(f"I couldn't find {what} on your account. Could you share the transaction "
                           f"reference from the app?{ticket}")

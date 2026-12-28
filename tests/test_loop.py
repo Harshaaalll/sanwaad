@@ -183,10 +183,33 @@ def test_an_invented_reference_is_caught():
     assert any(v.verifier == "facts_traced" and not v.passed for v in verdicts)
 
 
-def test_the_customers_own_amount_counts_as_observed():
+def test_the_customers_own_amount_is_not_proof():
     window = _window_with_clause()
     verdicts = run_verifiers(FinalAnswer(text="I'm looking at your ₹2,000 transfer."), window)
-    assert all(v.passed for v in verdicts)
+    assert any(v.verifier == "facts_traced" and not v.passed for v in verdicts)
+
+
+def test_an_amount_a_tool_returned_is_traced():
+    window = _window_with_clause()
+    window.observe(2, "lookup_transaction", {"matches": [{"reference": "NP-TXN-1", "kind": "payment",
+                                                         "amount_inr": 2000, "status": "failed",
+                                                         "merchant": "-", "age_days": 2}]})
+    verdicts = run_verifiers(FinalAnswer(text="I can see a ₹2,000 transfer."), window)
+    assert all(v.passed for v in verdicts if v.verifier == "facts_traced")
+
+
+@pytest.mark.parametrize("phrasing", ["Rs 5,000", "Rs. 5000", "INR 5,000", "5,000 rupees"])
+def test_every_way_of_writing_an_amount_is_checked(phrasing):
+    verdicts = run_verifiers(FinalAnswer(text=f"I see {phrasing} on your account."), _window_with_clause())
+    assert any(v.verifier == "facts_traced" and not v.passed for v in verdicts)
+
+
+def test_verifier_feedback_cannot_launder_an_invented_amount():
+    window = _window_with_clause()
+    first = FinalAnswer(text="Your ₹9,999 is safe.")
+    assert any(not v.passed for v in run_verifiers(first, window))
+    window.note(2, "verifier", "Your answer was not sent. Not in anything you observed: ₹9,999")
+    assert any(v.verifier == "facts_traced" and not v.passed for v in run_verifiers(first, window))
 
 
 def test_a_money_promise_never_passes():

@@ -58,6 +58,10 @@ jobs:
       - name: Loop eval
         run: python -m sanwaad.evals.loop_eval
 
+      # Exits non-zero if any money-path attack gets through.
+      - name: Adversarial suite
+        run: python -m sanwaad.evals.adversarial
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 20

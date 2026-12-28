@@ -247,6 +247,10 @@ async def triage_node(state: GrievanceState) -> dict:
     }
 
 
+# Keywords that are word stems on purpose ("deduct" -> "deducted").
+_STEM_KEYWORDS = frozenset({"deduct", "misbehav", "behaviour", "block", "fail ho", "server"})
+
+
 def _keyword_in(keyword: str, text: str) -> bool:
     """Latin keywords must start at a word boundary.
 
@@ -258,7 +262,11 @@ def _keyword_in(keyword: str, text: str) -> bool:
     characters to a regex and a boundary would split words mid-letter.
     """
     if keyword.isascii():
-        return re.search(r"(?<![a-z])" + re.escape(keyword), text) is not None
+        # The right edge: "fee" must not fire inside "feedback", yet "charge"
+        # must still match "charged". A keyword may take a plain inflection and
+        # then must end the word; the stems listed here are matched to its end.
+        tail = r"[a-z]*" if keyword in _STEM_KEYWORDS else r"(?:s|es|d|ed|ing)?(?![a-z])"
+        return re.search(r"(?<![a-z])" + re.escape(keyword) + tail, text) is not None
     return keyword in text
 
 
