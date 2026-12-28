@@ -317,6 +317,9 @@ _KEYWORD_BONUS = 0.1
 # an off-topic post read as a complaint wastes a draft, but a complaint read as
 # off-topic is closed unanswered. On practice posts 0.5 lost none, 0.55 did.
 _RESEMBLES_NOTHING = 0.5
+# For the same reason a close call goes to the complaint. On practice posts 0.1
+# cut complaints turned away from 3.1% to 0.2%.
+_OFF_TOPIC_MUST_WIN_BY = 0.1
 
 
 def read_category(text: str, keyword_says: str) -> str:
@@ -327,6 +330,8 @@ def read_category(text: str, keyword_says: str) -> str:
         scores[keyword_says] += _KEYWORD_BONUS
     elif max(v for k, v in scores.items() if k != "off_topic") < _RESEMBLES_NOTHING:
         return "off_topic"
+    if "off_topic" in scores:
+        scores["off_topic"] -= _OFF_TOPIC_MUST_WIN_BY
     return max(scores, key=scores.get)
 
 

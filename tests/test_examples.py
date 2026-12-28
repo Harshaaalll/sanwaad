@@ -23,3 +23,11 @@ def test_words_no_keyword_list_has_are_still_understood():
     assert read_category("parcel kabhi mila hi nahi, seller gayab hai", "off_topic") == "refund"
     assert "RFD-04" in nearest_clauses("parcel kabhi mila hi nahi, seller gayab hai", 3)
     assert read_category("एजेंट ने मुझ पर चिल्लाया", "off_topic") == "agent_behaviour"
+
+
+def test_chatter_is_off_topic_and_a_close_call_stays_a_complaint():
+    for text in ("why do cats stare at walls", "the airline will not refund my cancelled flight",
+                 "aaj bahut garmi hai yaar"):
+        assert read_category(text, "off_topic") == "off_topic", text
+    # Sits near both "salary not credited" chatter and a missing refund.
+    assert read_category("somvar se paise ka wait kar raha hu", "off_topic") != "off_topic"
