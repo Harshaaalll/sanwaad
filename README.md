@@ -261,28 +261,28 @@ the checks do what they say, not that I thought of every attack.
 - **Reviewer edit rate falling.** The Overview computes it per category; it has
   no real review rounds behind it yet.
 
-### Retrieval: the golden set, 19 cases in English, Hindi and Hinglish
+### Retrieval: the golden set, 29 cases in English, Hindi and Hinglish
 
 These numbers are real offline, because retrieval uses local embeddings and no
 language model.
 
 | Strategy | strict@5 | recall@5 | MRR |
 |---|---|---|---|
-| Dense only | 0.89 | 0.89 | 0.61 |
-| Dense + lexical blend | 0.89 | 0.89 | 0.61 |
-| **RRF (dense + BM25), used** | **1.00** | **1.00** | **0.75** |
-| RRF, dense-weighted 2:1 | 0.95 | 0.95 | 0.71 |
-| Blend, no category prior | 0.84 | 0.84 | 0.53 |
+| Dense only | 0.79 | 0.79 | 0.53 |
+| Dense + lexical blend | 0.90 | 0.90 | 0.56 |
+| **RRF (dense + BM25 + customer phrasings), used** | **0.93** | **0.93** | **0.70** |
+| RRF, dense-weighted 2:1 | 0.90 | 0.90 | 0.69 |
+| Blend, no category prior | 0.66 | 0.66 | 0.40 |
 
 `strict@5` is 1.0 only when *every* clause a correct reply needs is retrieved.
-Removing the category prior drops Hinglish to 0.50.
+Ten of the 29 are real reviews. Removing the category prior drops Hinglish to 0.38.
 
 These are the **oracle path**: the raw complaint as the query and the gold
 category as the prior. Production queries with triage's English summary and
 triage's predicted category, and `python -m sanwaad.evals.retrieval` now prints
-that path too. Offline, with the keyword stub standing in for triage, RRF scores
-0.79 strict@5 (en 0.87, hi 0.50, hinglish 0.50, two cases each, so read the
-last two as "not yet measured"). A real triage model writes a better summary
+that path too. Offline, with the stub standing in for triage, RRF scores 0.90
+strict@5, up from 0.72 before customer phrasings were added (`rag/examples.py`).
+On 1,080 unseen synthetic complaints it is 0.92, up from 0.45. A real triage model writes a better summary
 than the stub, so that is a floor; the deployed number with a key is still open.
 
 ### Loop eval: what each MINT layer buys

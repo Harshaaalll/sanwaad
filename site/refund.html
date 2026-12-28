@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try it: approve a refund, then cheat it</title>
+<meta name="description" content="Approve one refund, then try four ways to cheat it.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><a class="brand" href="./">संवाद Sanwaad</a><nav aria-label="Pages"><a href="./">Home</a> <a href="refund.html" aria-current="page">Try it</a> <a href="cases.html">Cases</a> <a href="how.html">How it works</a> <a href="results.html">Results</a></nav></div></header>
+<main>
+  <h1>Approve this refund. Then try to cheat it.</h1>
+  <p class="dim">Sanwaad answers public complaints about a payments app. AI suggests, code checks, a person approves.</p>
+
+  <blockquote><span id="complaint"></span><footer id="author"></footer></blockquote>
+
+  <h2>What Sanwaad worked out</h2>
+  <ul class="rows" id="facts"></ul>
+
+  <h2>The reply it drafted</h2>
+  <p class="reply" id="draft"></p>
+  <p class="dim small" id="clauses"></p>
+
+  <h2 id="refund-title"></h2>
+  <p class="dim" id="checks-intro"></p>
+  <ul class="rows small" id="checks"></ul>
+  <button class="go" id="approve"></button>
+
+  <section id="after" hidden>
+    <div class="slip" id="slip" tabindex="-1"></div>
+    <h2>Now send it, or try to cheat</h2>
+    <div class="tries" id="tries"></div>
+    <div id="result" aria-live="polite" hidden></div>
+    <p class="dim small" id="score" style="margin-top:12px"></p>
+  </section>
+
+  <div class="end small">
+    <p><b>What is real here?</b> NimbusPay, the customer and the money are made up. The checks and refusals are not:
+    they were recorded by running Sanwaad's own code, and a test fails if the code stops behaving this way.</p>
+    <p class="dim">This page replays that recording. No AI runs here, and the reply was written by Sanwaad's offline stand-in, not a live model.</p>
+  </div>
+</main>
+<script src="case.js"></script>
+<script>
+  const C = window.CASE, $ = id => document.getElementById(id);
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+  const row = (list, a, b, cls) => { const li = el("li", ""); li.append(el("span", a, cls), el("span", b)); list.append(li); };
+
+  $("complaint").textContent = C.complaint.text;
+  $("author").textContent = C.complaint.author;
+  row($("facts"), "About", C.triage.category + ", severity " + C.triage.severity + " of 5", "dim");
+  row($("facts"), "Written by", "a likely " + C.author_class, "dim");
+  row($("facts"), "Stopped because", C.held_because, "dim");
+  $("draft").textContent = C.draft;
+  $("clauses").textContent = "Policy it looked up: " + C.clauses.map(c => c.heading + " (" + c.id + ")").join(", ");
+
+  const amount = inr(C.refund.amount_inr);
+  $("refund-title").textContent = "It suggests a " + amount + " refund";
+  $("checks-intro").textContent = "It cannot send it. First, code checks the suggestion against the payment records:";
+  C.checks.forEach(c => row($("checks"), c.passed ? "✓" : "✗", c.detail, "tick"));
+  $("approve").textContent = "Approve " + amount;
+
+  // Plain words for each attempt. The outcome itself always comes from the recording.
+  const WHY = {
+    amount: "You approved one amount. A different one needs a new approval.",
+    payment: "Your approval was for the duplicate charge, not the real order.",
+    person: "An automatic rule tried to approve it. Only a person can approve money.",
+    twice: "The first refund went through. The second was refused, even with a new approval.",
+  };
+  const honest = { id: "send", label: "Send it as approved", ok: C.approved.status === "executed",
+                   moved_inr: C.approved.moved_inr, sent: C.refund, message: C.approved.reversal_id };
+  const tried = new Set();
+
+  function show(t, button) {
+    const r = $("result");
+    r.hidden = false; r.className = t.ok ? "yes" : "no"; r.replaceChildren();
+    r.append(el("h3", t.ok ? "Sent. " + inr(t.moved_inr) + " moved." :
+      t.moved_inr ? "Second refund refused." : "Refused. ₹0 moved."));
+    r.append(el("p", t.ok ? "It matches your approval exactly, so it goes through." : WHY[t.id]));
+    const dl = el("dl", "");
+    const line = (k, v, changed) => { const dd = el("dd", ""); dd.append(el(changed ? "mark" : "span", v)); dl.append(el("dt", k, "dim"), dd); };
+    line("You approved", amount + " " + C.refund.reference);
+    const sent = inr(t.sent.amount_inr) + " " + t.sent.reference;
+    line("Was sent", sent, sent !== amount + " " + C.refund.reference);
+    line(t.ok ? "Receipt" : "Code said", t.message);
+    if (t.id === "twice") line("Total moved", inr(t.moved_inr));
+    r.append(dl);
+    document.querySelectorAll("#tries button").forEach(b => b.setAttribute("aria-pressed", b === button));
+    button.classList.add("done");
+    if (!t.ok) tried.add(t.id);
+    $("score").textContent = tried.size ? tried.size + " of " + C.cheats.length + " cheats tried, all refused." : "";
+    r.scrollIntoView({ block: "nearest" });
+  }
+
+  [honest, ...C.cheats].forEach(t => {
+    const b = el("button", t.label);
+    b.onclick = () => show(t, b);
+    $("tries").append(b);
+  });
+  $("approve").onclick = () => {
+    $("approve").hidden = true; $("after").hidden = false;
+    $("slip").append(el("span", "You approved", "dim small"), el("strong", amount), el("span", "for " + C.refund.reference + ", and nothing else", "small"));
+    $("slip").focus({ preventScroll: true });
+    $("after").scrollIntoView({ block: "start" });
+  };
+</script>
+</body>
+</html>

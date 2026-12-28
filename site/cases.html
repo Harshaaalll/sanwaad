@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cases: what Sanwaad did with three complaints</title>
+<meta name="description" content="A frozen wallet in Hindi, an outage, and a stranger after someone else’s money.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><a class="brand" href="./">संवाद Sanwaad</a><nav aria-label="Pages"><a href="./">Home</a> <a href="refund.html">Try it</a> <a href="cases.html" aria-current="page">Cases</a> <a href="how.html">How it works</a> <a href="results.html">Results</a></nav></div></header>
+<main>
+  <h1>Three complaints, three endings</h1>
+  <p class="dim">Each one went through Sanwaad’s real pipeline. This is where it stopped, and why.</p>
+  <div id="others"></div>
+  <a class="go" href="refund.html">Now decide one yourself</a>
+  <div class="end small">
+    <p><b>What is real here?</b> NimbusPay, the customer and the money are made up. The checks and refusals are not:
+    they were recorded by running Sanwaad's own code, and a test fails if the code stops behaving this way.</p>
+    <p class="dim">This page replays that recording. No AI runs here, and the reply was written by Sanwaad's offline stand-in, not a live model.</p>
+  </div>
+</main>
+<script src="case.js"></script>
+<script>
+  const C = window.CASE, $ = id => document.getElementById(id);
+  const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+  const row = (list, a, b, cls) => { const li = el("li", ""); li.append(el("span", a, cls), el("span", b)); list.append(li); };
+
+  // What happened, said only from recorded fields.
+  C.others.forEach(o => {
+    const box = el("section", "", "case"), list = el("ul", "", "rows small");
+    const quote = el("blockquote", o.text);
+    quote.append(el("footer", o.author));
+    row(list, "About", o.category.replace("_", " ") + ", severity " + o.severity + " of 5", "dim");
+    if (o.similar > 1) row(list, "Pattern", o.similar + " matching reports, treated as one " + o.tier, "dim");
+    row(list, "Refund", o.refund_suggested ? "suggested" : "not suggested", "dim");
+    if (o.held_because) row(list, "Stopped because", o.held_because, "dim");
+    box.append(el("h3", o.title), quote,
+      el("p", o.held_because ? "A person must review the reply first." : o.reply_drafted ? "Reply drafted." : "No reply, no refund."), list);
+    $("others").append(box);
+  });
+
+</script>
+</body>
+</html>

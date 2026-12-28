@@ -66,6 +66,8 @@ async def _warm_index() -> None:
     """
     try:
         store = await asyncio.to_thread(get_store)
+        # The first search also embeds the example phrases; do it before a customer does.
+        await asyncio.to_thread(store.search_fused, "warm up")
         _READY.update(index="ready", clauses=len(store.clauses), error=None)
         logger.info(f"Policy index ready: {len(store.clauses)} clauses")
     except Exception as exc:

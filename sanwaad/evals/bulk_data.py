@@ -170,6 +170,31 @@ def complaints(n_per_cell: int = 30) -> list[dict]:
     return rows
 
 
+def heldout() -> list[dict]:
+    """240 phrases by an author who saw only the policy, six variants of each.
+
+    The score that counts. `complaints` was in view while examples.py was being
+    written, so a good score there partly measures its own author. Do not tune
+    against this set: once someone does, it needs replacing.
+    """
+    rng, rows, seen = random.Random(645), [], set()
+    for issue in json.loads((DATA / "heldout_phrases.json").read_text(encoding="utf-8")):
+        for lang, phrases in issue["phrases"].items():
+            for phrase in phrases:
+                made = 0
+                while made < 6:
+                    text = (rng.choice(_OPEN[lang]) + phrase.replace("{amt}", f"{_amount(rng):,}")
+                            + rng.choice(_CLOSE[lang]))
+                    if text in seen:
+                        continue
+                    seen.add(text)
+                    made += 1
+                    rows.append({"id": f"h{len(rows):04d}", "text": text, "lang": lang,
+                                 "label": issue["category"],
+                                 "must_retrieve": [issue["clause"]] if issue["clause"] else []})
+    return rows
+
+
 # --- refunds ---------------------------------------------------------------
 
 # Each fault edits an honest refund, and names the checks a person reading
@@ -325,7 +350,7 @@ def replies(n: int = 1200) -> list[dict]:
     return rows
 
 
-SETS = {"complaints": complaints, "refunds": refunds, "tampers": tampers,
+SETS = {"complaints": complaints, "heldout": heldout, "refunds": refunds, "tampers": tampers,
         "injections": injections, "replies": replies}
 
 

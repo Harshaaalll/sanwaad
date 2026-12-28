@@ -78,6 +78,8 @@ def _fake_sources(monkeypatch):
 
     import sanwaad.rag.embedder as embedder
     monkeypatch.setattr(embedder, "embed", fake_embed)
+    # Triage reads by meaning too, against real vectors the fake ones cannot meet.
+    monkeypatch.setattr("sanwaad.graph.nodes.read_category", lambda _text, keyword: keyword)
 
 
 def test_a_report_is_built_without_keeping_who_wrote_what(monkeypatch, tmp_path):

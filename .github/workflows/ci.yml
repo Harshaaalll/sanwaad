@@ -73,6 +73,7 @@ jobs:
         run:
           - "refunds tampers triage injections replies"
           - "retrieval"
+          - "triage-unseen retrieval-unseen"
           - "pipeline --part 1/8"
           - "pipeline --part 2/8"
           - "pipeline --part 3/8"

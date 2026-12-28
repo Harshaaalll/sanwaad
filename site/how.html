@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Sanwaad works, step by step</title>
+<meta name="description" content="Fourteen steps from a public post to a closed case, and who decides each one.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><a class="brand" href="./">संवाद Sanwaad</a><nav aria-label="Pages"><a href="./">Home</a> <a href="refund.html">Try it</a> <a href="cases.html">Cases</a> <a href="how.html" aria-current="page">How it works</a> <a href="results.html">Results</a></nav></div></header>
+<main>
+  <h1>Who decides what</h1>
+  <p class="dim">A complaint passes through 14 steps. AI reads and writes. Code and people decide.</p>
+  <div class="filter" id="filter"></div>
+  <p class="small dim" id="count" aria-live="polite"></p>
+  <ol class="story" id="steps"></ol>
+  <div class="end small">
+    <p><b>Why it is built this way.</b> A model can be talked into things. A check in code cannot, so nothing the customer writes can approve a refund.</p>
+    <p class="dim">Built with LangGraph, FastAPI, Gemini and local multilingual search. Without an API key, it runs fully offline on simpler stand-ins.</p>
+  </div>
+</main>
+<script>
+  // Order and owners follow sanwaad/DESIGN.md, "The map".
+  const STEPS = [
+    ["Read", "What is it about, and how serious?", "AI"],
+    ["Spot patterns", "Are many people saying the same thing? That may be an outage.", "Code"],
+    ["Judge the author", "A real customer, a bystander or a troll?", "Code"],
+    ["Set priority", "One order for the queue, with the reasons shown.", "Code"],
+    ["Find the policy", "Search the written rules that apply.", "Code"],
+    ["Draft a reply", "In the customer’s language, using only those rules.", "AI"],
+    ["Check the reply", "Is every claim backed by a rule?", "AI"],
+    ["Suggest a fix", "A refund or a ticket. Code then checks it against the payment records.", "AI"],
+    ["Approve", "Simple replies may pass set rules. Money always waits for a person.", "Person"],
+    ["Post the reply", "Private details are removed. A promise of money is blocked.", "Code"],
+    ["Carry out the fix", "Everything is checked again. The payment may have changed since.", "Code"],
+    ["Decide on a call", "Serious cases, large amounts and account problems get one.", "Code"],
+    ["Make the call", "A voice agent using the same rules as the reply.", "AI"],
+    ["Close", "Record the cost, and whether the call and reply agreed.", "Code"],
+  ];
+  const $ = id => document.getElementById(id);
+  function show(owner) {
+    $("steps").replaceChildren();
+    const rows = STEPS.filter(s => owner === "All" || s[2] === owner);
+    rows.forEach(([name, text, who]) => {
+      const li = document.createElement("li"), b = document.createElement("b"), w = document.createElement("div");
+      b.textContent = STEPS.findIndex(s => s[0] === name) + 1 + ". " + name; w.textContent = who; w.className = "who";
+      li.append(b, text, w); if (who === "Person") li.className = "person";
+      $("steps").append(li);
+    });
+    $("count").textContent = owner === "All" ? "" : rows.length + " of " + STEPS.length + " steps";
+    document.querySelectorAll("#filter button").forEach(b => b.setAttribute("aria-pressed", b.textContent === owner));
+  }
+  ["All", "AI", "Code", "Person"].forEach(o => {
+    const b = document.createElement("button"); b.textContent = o; b.onclick = () => show(o); $("filter").append(b);
+  });
+  show("All");
+</script>
+</body>
+</html>

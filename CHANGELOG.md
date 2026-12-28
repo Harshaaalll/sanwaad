@@ -25,6 +25,10 @@ Project log has the same entries with the reasoning.
 - The console JavaScript test no longer assumes a US number format.
 
 ### Changed
+- Offline triage and policy search now compare a complaint with examples of how
+  customers talk, not only keywords. On 1,440 unseen rows by a separate author:
+  topic 41% to 77%, right policy in the top five 45% to 92%. Off-topic posts got
+  worse, 90 of 90 to 25 of 90.
 - The retrieval eval also runs on the deployed path (triage summary and
   predicted category), not only the oracle path (raw text, gold category). Offline,
   RRF scores 0.79 strict@5 there against 1.00 on the oracle path.

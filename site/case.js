@@ -19,8 +19,8 @@ window.CASE = {
       "heading": "Subscription auto-debit"
     },
     {
-      "id": "ESC-06",
-      "heading": "Repeat contact"
+      "id": "BIL-02",
+      "heading": "Unexplained debit protocol"
     }
   ],
   "draft": "Sorry about this — that is a genuinely frustrating position to be in. I'm pulling up the details on the transaction you mentioned now. Sending you a DM so we can check it properly without your details being public. — NimbusPay Support, ref 000640",
